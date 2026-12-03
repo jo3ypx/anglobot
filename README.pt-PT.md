@@ -71,12 +71,16 @@ O princípio do tutor é **"o código conduz, o modelo fala"**. O fluxo das liç
 - Moderação de linguagem ofensiva antes de qualquer mensagem chegar ao modelo, com bloqueio temporário em caso de reincidência
 - Material guardado, métricas no perfil (palavras, sequência de dias, tempo de estudo, precisão média) e marcos
 
+<img width="1920" height="1080" alt="7" src="https://github.com/user-attachments/assets/ce982f2d-e355-4b20-8e39-dfc4cca057f5" />
+<img width="1920" height="1080" alt="8" src="https://github.com/user-attachments/assets/e1f4a578-a56f-47bd-b6b4-f9bc529c1ee5" />
+
 ### Backoffice
 - Administração do Django personalizada, com início de sessão próprio para a equipa
 - Dashboard de analytics (alunos ativos, funil de onboarding, estudo, lições, prática, exames, abandonos e validação do motor de nivelamento)
 - Feature flags e registo das tentativas de acesso
 
-![Analytics](docs/screenshots/analytics.png)
+<img width="1920" height="1080" alt="9" src="https://github.com/user-attachments/assets/751d74db-7316-4f8f-b65f-213fea09eea8" />
+<img width="1920" height="1080" alt="10" src="https://github.com/user-attachments/assets/1d38bf5b-5c7e-4c76-8d9b-2fbade825e5f" />
 
 ## Tecnologias
 
@@ -152,28 +156,7 @@ O `correr-testes.ps1` corre as cinco verificações em paralelo (testes do backe
 
 **Requisitos:** Python 3.14, Node.js, PostgreSQL 18, [Ollama](https://ollama.com) e ffmpeg (usado pelo Whisper). O LLM ocupa cerca de 6 GB de VRAM, por isso cabe numa GPU dedicada de 8 GB.
 
-```bash
-# 1. Modelo de linguagem
-ollama pull llama3.1:8b-instruct-q4_K_M
-
-# 2. Backend
-cd backend
-python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env                               # preencher os valores
-python manage.py makemigrations api                # as migrações não estão no repositório
-python manage.py migrate
-python manage.py load_all                          # carrega todo o conteúdo pela ordem certa
-python manage.py runserver
-
-# 3. Frontend
-cd ../frontend
-cp .env.example .env
-npm install
-npm run dev
-```
-
-> O conteúdo pedagógico (`backend/api/fixtures/`) não está incluído, por razões de direitos de autor (ver [Conteúdo pedagógico](#conteúdo-pedagógico)), por isso o `load_all` precisa de conteúdo próprio no mesmo formato. Os modelos de voz do Piper também não estão incluídos.
+> O conteúdo pedagógico (`backend/api/fixtures/`) não está incluído, por razões de direitos de autor (ver [Conteúdo pedagógico](#conteúdo-pedagógico)). Os modelos de voz do Piper também não estão incluídos.
 
 ## Conteúdo pedagógico
 
@@ -197,6 +180,4 @@ Llama 3.1 is licensed under the [Llama 3.1 Community License](https://llama.com/
 
 ## Autor
 
-**José Pedro Duarte Ramos**
-
-Orientador: Prof. Doutor Fernando Reinaldo da Silva Garcia Ribeiro · Coorientador: Prof. Doutor José Carlos Meireles Monteiro Metrolho
+**José Pedro Ramos**
