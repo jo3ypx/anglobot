@@ -1,0 +1,178 @@
+/**
+ * src/i18n/chat/exit_modals.ts
+ *
+ * Modal de saída do chat: título, texto e botão de confirmação por modo.
+ */
+import type { SupportedLanguage } from "../language";
+
+/** Títulos, textos e botões do modal de saída do chat, um conjunto por modo. */
+export const exitModalTranslations: Record<string, Record<SupportedLanguage, string>> = {
+  exitLesson_title: {
+    "en-GB": "Leave this lesson?",
+    "en-US": "Leave this lesson?",
+    "pt-PT": "Sair desta lição?",
+    "pt-BR": "Sair desta lição?",
+    es: "¿Salir de esta lección?",
+  },
+  exitLesson_body: {
+    "en-GB": "Your progress in this step will be lost and the step starts again from the beginning",
+    "en-US": "Your progress in this step will be lost and the step starts again from the beginning",
+    "pt-PT": "O teu progresso neste passo perde-se e o passo recomeça do início",
+    "pt-BR": "Seu progresso neste passo será perdido e o passo recomeça do início",
+    es: "Tu progreso en este paso se perderá y el paso vuelve a empezar desde el principio",
+  },
+  exitLesson_confirm: {
+    "en-GB": "Leave lesson",
+    "en-US": "Leave lesson",
+    "pt-PT": "Sair da lição",
+    "pt-BR": "Sair da lição",
+    es: "Salir de la lección",
+  },
+  exitProgressCheck_title: {
+    "en-GB": "Leave progress check?",
+    "en-US": "Leave progress check?",
+    "pt-PT": "Sair da avaliação de progresso?",
+    "pt-BR": "Sair da avaliação de progresso?",
+    es: "¿Salir de la evaluación de progreso?",
+  },
+  exitProgressCheck_body: {
+    "en-GB": "The progress check will be cancelled and this attempt will count as used. You will only be able to try again in 2 days",
+    "en-US": "The progress check will be canceled and this attempt will count as used. You will only be able to try again in 2 days",
+    "pt-PT": "A avaliação de progresso será cancelada e esta tentativa conta como utilizada. Só poderás tentar de novo daqui a 2 dias",
+    "pt-BR": "A avaliação de progresso será cancelada e esta tentativa conta como utilizada. Você só poderá tentar de novo daqui a 2 dias",
+    es: "La evaluación de progreso se cancelará y este intento contará como utilizado. Solo podrás volver a intentarlo dentro de 2 días",
+  },
+  exitProgressCheck_bodyBeforeStart: {
+    "en-GB": "Your progress in this check will be lost. Nothing has started yet, so no attempt is used",
+    "en-US": "Your progress in this check will be lost. Nothing has started yet, so no attempt is used",
+    "pt-PT": "O teu progresso nesta avaliação será perdido. Ainda não começaste, por isso não gastas nenhuma tentativa",
+    "pt-BR": "Seu progresso nesta avaliação será perdido. Você ainda não começou, então não gasta nenhuma tentativa",
+    es: "Tu progreso en esta evaluación se perderá. Aún no has empezado, así que no gastas ningún intento",
+  },
+  exitProgressCheck_bodyUntil: {
+    "en-GB": "The progress check will be cancelled and this attempt will count as used. You will only be able to try again on {date}",
+    "en-US": "The progress check will be canceled and this attempt will count as used. You will only be able to try again on {date}",
+    "pt-PT": "A avaliação de progresso será cancelada e esta tentativa conta como utilizada. Só poderás tentar de novo a {date}",
+    "pt-BR": "A avaliação de progresso será cancelada e esta tentativa conta como utilizada. Você só poderá tentar de novo em {date}",
+    es: "La evaluación de progreso se cancelará y este intento contará como utilizado. Solo podrás volver a intentarlo el {date}",
+  },
+  exitProgressCheck_confirm: {
+    "en-GB": "Leave progress check",
+    "en-US": "Leave progress check",
+    "pt-PT": "Sair da avaliação de progresso",
+    "pt-BR": "Sair da avaliação de progresso",
+    es: "Salir de la evaluación",
+  },
+  exitExam_title: {
+    "en-GB": "Leave the exam?",
+    "en-US": "Leave the exam?",
+    "pt-PT": "Sair do exame?",
+    "pt-BR": "Sair do exame?",
+    es: "¿Salir del examen?",
+  },
+  exitExam_body: {
+    "en-GB": "The exam will be cancelled and this attempt will count as used. You will only be able to take it again in 7 days",
+    "en-US": "The exam will be canceled and this attempt will count as used. You will only be able to take it again in 7 days",
+    "pt-PT": "O exame será cancelado e esta tentativa conta como utilizada. Só poderás voltar a fazê-lo daqui a 7 dias",
+    "pt-BR": "O exame será cancelado e esta tentativa conta como utilizada. Você só poderá refazê-lo daqui a 7 dias",
+    es: "El examen se cancelará y este intento contará como utilizado. Solo podrás volver a hacerlo dentro de 7 días",
+  },
+  exitExam_bodyBeforeStart: {
+    "en-GB": "Your exam progress will be lost. Nothing has started yet, so no attempt is used",
+    "en-US": "Your exam progress will be lost. Nothing has started yet, so no attempt is used",
+    "pt-PT": "O teu progresso no exame será perdido. Ainda não começaste, por isso não gastas nenhuma tentativa",
+    "pt-BR": "Seu progresso no exame será perdido. Você ainda não começou, então não gasta nenhuma tentativa",
+    es: "Tu progreso en el examen se perderá. Aún no has empezado, así que no gastas ningún intento",
+  },
+  exitExam_bodyUntil: {
+    "en-GB": "The exam will be cancelled and this attempt will count as used. You will only be able to take it again on {date}",
+    "en-US": "The exam will be canceled and this attempt will count as used. You will only be able to take it again on {date}",
+    "pt-PT": "O exame será cancelado e esta tentativa conta como utilizada. Só poderás voltar a fazê-lo a {date}",
+    "pt-BR": "O exame será cancelado e esta tentativa conta como utilizada. Você só poderá refazê-lo em {date}",
+    es: "El examen se cancelará y este intento contará como utilizado. Solo podrás volver a hacerlo el {date}",
+  },
+  exitExam_confirm: {
+    "en-GB": "Leave exam",
+    "en-US": "Leave exam",
+    "pt-PT": "Sair do exame",
+    "pt-BR": "Sair do exame",
+    es: "Salir del examen",
+  },
+  exitFreeTalk_title: {
+    "en-GB": "Finish the conversation?",
+    "en-US": "Finish the conversation?",
+    "pt-PT": "Terminar conversa?",
+    "pt-BR": "Terminar a conversa?",
+    es: "¿Terminar la conversación?",
+  },
+  exitFreeTalk_body: {
+    "en-GB": "Your conversation will end",
+    "en-US": "Your conversation will end",
+    "pt-PT": "A tua conversa vai terminar",
+    "pt-BR": "Sua conversa terminará",
+    es: "Tu conversación terminará",
+  },
+  exitFreeTalk_confirm: {
+    "en-GB": "End conversation",
+    "en-US": "End conversation",
+    "pt-PT": "Terminar conversa",
+    "pt-BR": "Terminar conversa",
+    es: "Terminar conversación",
+  },
+  exitDefault_title: {
+    "en-GB": "Leave?",
+    "en-US": "Leave?",
+    "pt-PT": "Sair?",
+    "pt-BR": "Sair?",
+    es: "¿Salir?",
+  },
+  exitDefault_body: {
+    "en-GB": "Are you sure you want to leave?",
+    "en-US": "Are you sure you want to leave?",
+    "pt-PT": "Tens a certeza de que queres sair?",
+    "pt-BR": "Tem certeza que quer sair?",
+    es: "¿Estás seguro de que quieres salir?",
+  },
+  exitPracticeBank_title: {
+    "en-GB": "Leave these exercises?",
+    "en-US": "Leave these exercises?",
+    "pt-PT": "Sair destes exercícios?",
+    "pt-BR": "Sair destes exercícios?",
+    es: "¿Salir de estos ejercicios?",
+  },
+  exitPracticeBank_body: {
+    "en-GB": "You will lose this exercise and the conversation about it. Next time you start from the beginning",
+    "en-US": "You will lose this exercise and the conversation about it. Next time you start from the beginning",
+    "pt-PT": "Perdes este exercício e a conversa sobre ele. Da próxima vez, começas do início",
+    "pt-BR": "Você perde este exercício e a conversa sobre ele. Da próxima vez, começa do início",
+    es: "Pierdes este ejercicio y la conversación sobre él. La próxima vez empiezas desde el principio",
+  },
+  exitPracticeBank_confirm: {
+    "en-GB": "Leave exercises",
+    "en-US": "Leave exercises",
+    "pt-PT": "Sair dos exercícios",
+    "pt-BR": "Sair dos exercícios",
+    es: "Salir de los ejercicios",
+  },
+  exitDefault_confirm: {
+    "en-GB": "Leave",
+    "en-US": "Leave",
+    "pt-PT": "Sair",
+    "pt-BR": "Sair",
+    es: "Salir",
+  },
+  keepGoing: {
+    "en-GB": "Keep going",
+    "en-US": "Keep going",
+    "pt-PT": "Continuar",
+    "pt-BR": "Continuar",
+    es: "Seguir",
+  },
+  leavingEllipsis: {
+    "en-GB": "Leaving...",
+    "en-US": "Leaving...",
+    "pt-PT": "A sair...",
+    "pt-BR": "Saindo...",
+    es: "Saliendo...",
+  },
+};

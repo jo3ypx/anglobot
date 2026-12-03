@@ -1,0 +1,180 @@
+/**
+ * src/i18n/chat/assessment/assessment_ui.ts
+ *
+ * Interface comum do exame e do progress check: progresso dos exercícios,
+ * navegação, estados de carregamento, erros do exame e do Progress Check e
+ * regresso ao dashboard.
+ */
+import type { SupportedLanguage } from "../../language";
+
+/** Textos da interface comum ao exame e ao progress check. */
+export const assessmentUiTranslations: Record<string, Record<SupportedLanguage, string>> = {
+  exerciseLabel: {
+    "en-GB": "Exercise",
+    "en-US": "Exercise",
+    "pt-PT": "Exercício",
+    "pt-BR": "Exercício",
+    es: "Ejercicio",
+  },
+  ofCount: {
+    "en-GB": "of",
+    "en-US": "of",
+    "pt-PT": "de",
+    "pt-BR": "de",
+    es: "de",
+  },
+  timeLeftMinutes: {
+    "en-GB": "Time remaining: {n} minute(s)",
+    "en-US": "Time remaining: {n} minute(s)",
+    "pt-PT": "Tempo restante: {n} minuto(s)",
+    "pt-BR": "Tempo restante: {n} minute(s)",
+    es: "Tiempo restante: {n} minuto(s)",
+  },
+  timeLeftSeconds: {
+    "en-GB": "Time remaining: {n} second(s)",
+    "en-US": "Time remaining: {n} second(s)",
+    "pt-PT": "Tempo restante: {n} segundo(s)",
+    "pt-BR": "Tempo restante: {n} segundo(s)",
+    es: "Tiempo restante: {n} segundo(s)",
+  },
+  timeRemaining: {
+    "en-GB": "Time remaining",
+    "en-US": "Time remaining",
+    "pt-PT": "Tempo restante",
+    "pt-BR": "Tempo restante",
+    es: "Tiempo restante",
+  },
+  submitModule: {
+    "en-GB": "Submit module",
+    "en-US": "Submit module",
+    "pt-PT": "Submeter módulo",
+    "pt-BR": "Enviar módulo",
+    es: "Enviar módulo",
+  },
+  finishModule: {
+    "en-GB": "Finish module",
+    "en-US": "Finish module",
+    "pt-PT": "Terminar módulo",
+    "pt-BR": "Terminar módulo",
+    es: "Terminar módulo",
+  },
+  returnToDashboard: {
+    "en-GB": "Return to dashboard",
+    "en-US": "Return to dashboard",
+    "pt-PT": "Voltar ao painel principal",
+    "pt-BR": "Voltar ao painel principal",
+    es: "Volver al panel principal",
+  },
+  scoringAnswers: {
+    "en-GB": "Scoring your answers...",
+    "en-US": "Scoring your answers...",
+    "pt-PT": "A corrigir as tuas respostas...",
+    "pt-BR": "Corrigindo suas respostas...",
+    es: "Calificando tus respuestas...",
+  },
+  detailedFeedbackHint: {
+    "en-GB": "Want more detail? See the full feedback in your history, in your profile",
+    "en-US": "Want more detail? See the full feedback in your history, in your profile",
+    "pt-PT": "Queres mais detalhes? Consulta o feedback completo no teu histórico, no teu perfil",
+    "pt-BR": "Quer mais detalhes? Veja o feedback completo no seu histórico, no seu perfil",
+    es: "¿Quieres más detalles? Consulta los comentarios completos en tu historial, en tu perfil",
+  },
+  progressCheckOnCooldown: {
+    "en-GB": "Progress check on cooldown",
+    "en-US": "Progress check on cooldown",
+    "pt-PT": "A avaliação de progresso está em período de espera",
+    "pt-BR": "A avaliação de progresso está em período de espera",
+    es: "La evaluación de progreso está en período de espera",
+  },
+  progressCheckLoadInfoFailed: {
+    "en-GB": "Failed to load progress check info",
+    "en-US": "Failed to load progress check info",
+    "pt-PT": "Não foi possível carregar as informações da avaliação de progresso",
+    "pt-BR": "Falha ao carregar as informações da avaliação de progresso",
+    es: "No se ha podido cargar la información sobre la evaluación de progreso",
+  },
+  progressCheckLoadNetworkError: {
+    "en-GB": "Network error while loading progress check",
+    "en-US": "Network error while loading progress check",
+    "pt-PT": "Erro de rede ao carregar a avaliação de progresso",
+    "pt-BR": "Erro de rede ao carregar a avaliação de progresso",
+    es: "Error de red al cargar la evaluación de progreso",
+  },
+  progressCheckStartFailed: {
+    "en-GB": "Failed to start progress check",
+    "en-US": "Failed to start progress check",
+    "pt-PT": "Não foi possível iniciar a avaliação de progresso",
+    "pt-BR": "Não foi possível iniciar a avaliação de progresso",
+    es: "No se ha podido iniciar la evaluación de progreso",
+  },
+  progressCheckStartNetworkError: {
+    "en-GB": "Network error while starting progress check",
+    "en-US": "Network error while starting progress check",
+    "pt-PT": "Erro de rede ao iniciar a avaliação de progresso",
+    "pt-BR": "Erro de rede ao iniciar a avaliação de progresso",
+    es: "Error de red al iniciar la evaluación de progreso",
+  },
+  progressCheckScoreFailed: {
+    "en-GB": "Failed to score {module}",
+    "en-US": "Failed to score {module}",
+    "pt-PT": "Não foi possível avaliar o módulo {module}",
+    "pt-BR": "Não foi possível avaliar o módulo {module}",
+    es: "No se pudo puntuar el módulo {module}",
+  },
+  progressCheckScoreNetworkError: {
+    "en-GB": "Network error while scoring {module}",
+    "en-US": "Network error while scoring {module}",
+    "pt-PT": "Erro de rede ao avaliar o módulo {module}",
+    "pt-BR": "Erro de rede ao avaliar o módulo {module}",
+    es: "Error de red al puntuar el módulo {module}",
+  },
+  progressCheckCompleteFailed: {
+    "en-GB": "Failed to complete progress check",
+    "en-US": "Failed to complete progress check",
+    "pt-PT": "Não foi possível concluir a avaliação de progresso",
+    "pt-BR": "Não foi possível concluir a avaliação de progresso",
+    es: "No se ha podido completar la evaluación de progreso",
+  },
+  progressCheckCompleteNetworkError: {
+    "en-GB": "Network error while completing progress check",
+    "en-US": "Network error while completing progress check",
+    "pt-PT": "Erro de rede ao concluir a avaliação de progresso",
+    "pt-BR": "Erro de rede ao concluir a avaliação de progresso",
+    es: "Error de red al realizar la evaluación de progreso",
+  },
+  examLoadFailed: {
+    "en-GB": "There was a problem loading the exam. Please try again",
+    "en-US": "There was a problem loading the exam. Please try again",
+    "pt-PT": "Ocorreu um problema ao carregar o exame. Por favor, tenta novamente",
+    "pt-BR": "Ocorreu um problema ao carregar a prova. Por favor, tente novamente",
+    es: "Ha habido un problema al cargar el examen. Por favor, inténtalo de nuevo",
+  },
+  scoringUnavailable: {
+    "en-GB": "The automatic marking is unavailable right now, so this attempt could not be given a result. It was recorded as a technical failure and does not count towards the waiting period - you can start again",
+    "en-US": "The automatic marking is unavailable right now, so this attempt could not be given a result. It was recorded as a technical failure and does not count towards the waiting period - you can start again",
+    "pt-PT": "A correcção automática está indisponível, por isso esta tentativa não pôde ter resultado. Ficou registada como falha técnica e não conta para o período de espera - podes começar de novo",
+    "pt-BR": "A correção automática está indisponível, por isso esta tentativa não pôde receber resultado. Ela ficou registrada como falha técnica e não conta para o período de espera - você pode começar de novo",
+    es: "La corrección automática no está disponible, así que este intento no ha podido recibir resultado. Ha quedado registrado como fallo técnico y no cuenta para el periodo de espera; puedes empezar de nuevo",
+  },
+  assessmentAlreadyOpen: {
+    "en-GB": "You already have this open somewhere else. Go back to the tab or device where you started it - nothing was lost",
+    "en-US": "You already have this open somewhere else. Go back to the tab or device where you started it - nothing was lost",
+    "pt-PT": "Já tens isto aberto noutro sítio. Volta ao separador ou ao dispositivo onde o abriste - não se perdeu nada",
+    "pt-BR": "Você já tem essa janela aberta em outro lugar. Volte para a aba ou para o dispositivo em que você a abriu - nada se perdeu",
+    es: "Ya tienes esto abierto en otra parte. Vuelve a la pestaña o al dispositivo en el que lo abriste; no se ha perdido nada",
+  },
+  examStartFailed: {
+    "en-GB": "There was a problem starting the exam. Please try again",
+    "en-US": "There was a problem starting the exam. Please try again",
+    "pt-PT": "Ocorreu um problema ao iniciar o exame. Por favor, tenta novamente",
+    "pt-BR": "Ocorreu um problema ao iniciar a prova. Por favor, tente novamente",
+    es: "Ha surgido un problema al iniciar el examen. Por favor, inténtalo de nuevo",
+  },
+  examSubmitFailed: {
+    "en-GB": "There was a problem submitting your answers. Please try again",
+    "en-US": "There was a problem submitting your answers. Please try again",
+    "pt-PT": "Ocorreu um problema ao enviar as tuas respostas. Por favor, tenta novamente",
+    "pt-BR": "Ocorreu um problema ao enviar suas respostas. Por favor, tente novamente",
+    es: "Ha surgido un problema al enviar tus respuestas. Por favor, inténtalo de nuevo",
+  },
+};
