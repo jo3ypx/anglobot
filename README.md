@@ -62,7 +62,8 @@ The design principle behind the tutor is **"the code leads, the model speaks"**.
 - **Level exams** (A1 to C2) with a speaking part led by an AI examiner
 - Integrity guards: mandatory fullscreen, tab and second-screen detection, blocked shortcuts and text selection. Answer keys are stripped server-side before an exercise reaches the browser, and cooldowns between attempts are enforced by the server.
 
-![Level exam](docs/screenshots/exam.png)
+<img width="1920" height="1080" alt="6" src="https://github.com/user-attachments/assets/260609a7-8a4c-44db-b672-74174bcccef3" />
+<img width="1920" height="1080" alt="7" src="https://github.com/user-attachments/assets/cb0da2a8-4884-4738-a030-53b2efd0dbf0" />
 
 ### Practice and progress
 - Suggested exercises based on the learner's recent mistakes
