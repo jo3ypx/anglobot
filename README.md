@@ -64,6 +64,7 @@ The design principle behind the tutor is **"the code leads, the model speaks"**.
 
 <img width="1920" height="1080" alt="6" src="https://github.com/user-attachments/assets/260609a7-8a4c-44db-b672-74174bcccef3" />
 <img width="1920" height="1080" alt="7" src="https://github.com/user-attachments/assets/cb0da2a8-4884-4738-a030-53b2efd0dbf0" />
+<img width="1920" height="1080" alt="6" src="https://github.com/user-attachments/assets/0b70e512-fe2f-4f18-a84b-a5601621d6a8" />
 
 ### Practice and progress
 - Suggested exercises based on the learner's recent mistakes
@@ -71,12 +72,16 @@ The design principle behind the tutor is **"the code leads, the model speaks"**.
 - Moderation of offensive language before any message reaches the model, with temporary blocks for repeat offences
 - Saved material, profile metrics (words, day streak, study time, average accuracy) and milestones
 
+<img width="1920" height="1080" alt="7" src="https://github.com/user-attachments/assets/ce982f2d-e355-4b20-8e39-dfc4cca057f5" />
+<img width="1920" height="1080" alt="8" src="https://github.com/user-attachments/assets/e1f4a578-a56f-47bd-b6b4-f9bc529c1ee5" />
+
 ### Back office
 - Customised Django admin with a separate staff sign-in
 - Analytics dashboard (active learners, onboarding funnel, study, lessons, practice, exams, drop-offs, placement engine validation)
 - Feature flags and a log of access attempts
 
-![Analytics](docs/screenshots/analytics.png)
+<img width="1920" height="1080" alt="9" src="https://github.com/user-attachments/assets/751d74db-7316-4f8f-b65f-213fea09eea8" />
+<img width="1920" height="1080" alt="10" src="https://github.com/user-attachments/assets/1d38bf5b-5c7e-4c76-8d9b-2fbade825e5f" />
 
 ## Tech stack
 
