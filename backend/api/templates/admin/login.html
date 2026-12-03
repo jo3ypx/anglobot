@@ -1,0 +1,189 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% comment %}
+  api/templates/admin/login.html — a página de entrada do admin, desenhada à
+  imagem do ecrã de entrada da aplicação (frontend/src/pages/auth/AuthHome.tsx).
+
+  O formulário é o do Django: os campos, os erros, o `next` e a ligação de
+  reposição de password vêm todos do contexto da view de origem. O que muda é
+  a moldura à volta e o desenho dos campos.
+
+  Esta página não carrega o login.css do Django. O desenho todo está no
+  api/static/admin/anglobot-login.css, que esconde o cabeçalho do admin e os
+  invólucros que sobram.
+
+  A marca aparece em dois sítios, e só um deles se vê de cada vez: na coluna da
+  esquerda nos ecrãs largos, e dentro do cartão nos estreitos, onde essa coluna
+  sai. O rótulo "Admin panel" acompanha-a nos dois, para a página dizer de que
+  painel é esta entrada seja qual for a largura.
+
+  A validação do lado do browser segue a do ecrã de entrada da aplicação
+  (pages/auth/LoginFields.tsx): o formulário leva `novalidate`, a verificação
+  corre ao sair do campo e o aviso aparece por baixo dele, com `aria-invalid` e
+  `aria-describedby`. É conveniência, não protecção — quem decide é o
+  AuthenticationForm do Django, no servidor.
+{% endcomment %}
+
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+
+{% block nav-global %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/anglobot-login.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="ab-login-mesh" aria-hidden="true"></div>
+
+<div class="ab-login-stage">
+  <div class="ab-login-shell">
+
+  <div class="ab-login-hero">
+    <img class="ab-login-logo" src="{% static 'admin/logo.png' %}" alt="AngloBot">
+    <span class="ab-login-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/></svg>
+      Admin panel
+    </span>
+    <blockquote class="ab-login-quote">“Learn English every day, five minutes at a time”</blockquote>
+  </div>
+
+  <div class="ab-login-card">
+
+    {# Só visível abaixo de 900 px, onde a coluna da esquerda sai. #}
+    <div class="ab-login-card-brand">
+      <img class="ab-login-card-logo" src="{% static 'admin/logo.png' %}" alt="AngloBot">
+      <span class="ab-login-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/></svg>
+        Admin panel
+      </span>
+    </div>
+
+    <h1>Staff sign in</h1>
+
+    {% if form.errors and not form.non_field_errors %}
+      <p class="errornote">Please correct the error below.</p>
+    {% endif %}
+
+    {% if form.non_field_errors %}
+      {% for error in form.non_field_errors %}
+        <p class="errornote">{{ error }}</p>
+      {% endfor %}
+    {% endif %}
+
+    {% if user.is_authenticated %}
+      <p class="errornote">
+        You are signed in as {{ username }}, but this account does not have access
+        to the admin. Sign in with an account that does.
+      </p>
+    {% endif %}
+
+    <form action="{{ app_path }}" method="post" id="login-form" novalidate>
+      {% csrf_token %}
+
+      <div class="form-row">
+        {{ form.username.errors }}
+        {{ form.username.label_tag }}
+        <span class="ab-field">
+          <span class="ab-field-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></svg>
+          </span>
+          {{ form.username }}
+        </span>
+        <p class="ab-field-error" id="ab-error-username" hidden></p>
+      </div>
+
+      <div class="form-row">
+        {{ form.password.errors }}
+        {{ form.password.label_tag }}
+        <span class="ab-field">
+          <span class="ab-field-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          {{ form.password }}
+          <button type="button" class="ab-field-toggle" id="ab-toggle-password" aria-label="Show password" aria-pressed="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </span>
+        <p class="ab-field-error" id="ab-error-password" hidden></p>
+        <input type="hidden" name="next" value="{{ next }}">
+      </div>
+
+      {% url 'admin_password_reset' as password_reset_url %}
+      {% if password_reset_url %}
+        <div class="password-reset-link">
+          <a href="{{ password_reset_url }}">Forgotten your password or username?</a>
+        </div>
+      {% endif %}
+
+      <div class="submit-row">
+        <input type="submit" value="Log in">
+      </div>
+    </form>
+  </div>
+
+  </div>
+</div>
+
+<script>
+  (function () {
+    var form = document.getElementById("login-form");
+    if (!form) { return; }
+
+    // Cada campo com o parágrafo que lhe mostra o aviso e o texto a escrever
+    // lá quando fica vazio.
+    var campos = [
+      { input: document.getElementById("id_username"), aviso: document.getElementById("ab-error-username"), texto: "Enter your username." },
+      { input: document.getElementById("id_password"), aviso: document.getElementById("ab-error-password"), texto: "Enter your password." }
+    ].filter(function (c) { return c.input && c.aviso; });
+
+    function verificar(campo) {
+      var vazio = campo.input.value.trim() === "";
+      campo.aviso.textContent = vazio ? campo.texto : "";
+      campo.aviso.hidden = !vazio;
+      campo.input.setAttribute("aria-invalid", vazio ? "true" : "false");
+      if (vazio) {
+        campo.input.setAttribute("aria-describedby", campo.aviso.id);
+      } else {
+        campo.input.removeAttribute("aria-describedby");
+      }
+      return !vazio;
+    }
+
+    campos.forEach(function (campo) {
+      campo.input.addEventListener("blur", function () { verificar(campo); });
+      // O aviso sai assim que o campo deixa de estar vazio, sem esperar pelo blur.
+      campo.input.addEventListener("input", function () {
+        if (campo.input.value.trim() !== "" && !campo.aviso.hidden) { verificar(campo); }
+      });
+    });
+
+    form.addEventListener("submit", function (evento) {
+      // Todos os campos são verificados antes de parar, para os avisos
+      // aparecerem nos dois ao mesmo tempo e não um de cada vez.
+      var validos = campos.map(verificar).every(Boolean);
+      if (!validos) {
+        evento.preventDefault();
+        var primeiro = campos.find(function (c) { return c.input.getAttribute("aria-invalid") === "true"; });
+        if (primeiro) { primeiro.input.focus(); }
+      }
+    });
+
+    // Mostrar e esconder a password.
+    var botao = document.getElementById("ab-toggle-password");
+    var password = document.getElementById("id_password");
+    if (botao && password) {
+      botao.addEventListener("click", function () {
+        var visivel = password.getAttribute("type") === "text";
+        password.setAttribute("type", visivel ? "password" : "text");
+        botao.setAttribute("aria-pressed", visivel ? "false" : "true");
+        botao.setAttribute("aria-label", visivel ? "Show password" : "Hide password");
+        password.focus();
+      });
+    }
+  })();
+</script>
+{% endblock %}

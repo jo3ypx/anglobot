@@ -1,0 +1,96 @@
+{% extends "admin/index.html" %}
+{% load i18n log admin_filters %}
+{% comment %}
+  api/templates/admin/anglobot_index.html — a página de entrada do admin.
+  Ligada em api/admin.py (admin.site.index_template); o nome não é
+  "admin/index.html" porque o django.contrib.admin vem antes da app "api" em
+  INSTALLED_APPS e o template do Django ganhava sempre.
+
+  Os links usam a forma "url … as nome": um modelo desregistado não rebenta a
+  página, o atalho é que não aparece.
+
+  ── O que esta página repõe e o que tira ──
+
+  O admin/index.html do Django esvazia o "nav-sidebar", e sem o include a
+  seguir o índice era a única página do admin sem navegação.
+
+  A lista das apps que ele desenha no "content" sai: a barra lateral mostra os
+  mesmos destinos, agrupados, e o app_list.html do Django desenha a legenda de
+  cada grupo como um link para uma página que não existe.
+
+  O "coltype" passa de "colMS" para "colM" e o "sidebar" fica vazio. As duas
+  coisas andam juntas: o "colMS" reserva 300 px à direita para o
+  `#content-related`, que o Django posiciona com `float: right` e uma margem
+  negativa de -300 px. O registo de acções recentes ficava assim solto a meio
+  da página, sem relação com o resto. Aqui ele passa a ser uma coluna do
+  mesmo grid dos atalhos, e o markup é escrito neste ficheiro em vez de vir
+  do bloco "sidebar" do Django.
+{% endcomment %}
+
+{% block coltype %}colM{% endblock %}
+
+{% block nav-sidebar %}{% include "admin/anglobot_sidebar.html" %}{% endblock %}
+
+{% block sidebar %}{% endblock %}
+
+{% block content %}
+{% url 'admin:api_featureflag_changelist' as flags_url %}
+{% url 'admin:api_examsession_changelist' as exams_url %}
+{% url 'admin:api_progresschecksession_changelist' as checks_url %}
+{% url 'admin:api_userprogress_changelist' as progress_url %}
+{% url 'admin:api_lessonstepcontent_changelist' as lessons_url %}
+{% url 'admin:auth_user_changelist' as users_url %}
+
+<div class="ab-index">
+
+  <section class="ab-index-main" aria-labelledby="ab-shortcuts-title">
+    <h2 class="ab-section-title" id="ab-shortcuts-title">Where to start</h2>
+
+    <nav class="ab-shortcuts" id="ab-shortcuts" aria-label="Shortcuts">
+      {% if analytics_url %}<a class="ab-shortcut" href="{{ analytics_url }}"><span class="ab-shortcut-icon" aria-hidden="true">&#128202;</span><strong>Analytics</strong><span>Learners, lessons, exams, content</span></a>{% endif %}
+      {% if progress_url %}<a class="ab-shortcut" href="{{ progress_url }}"><span class="ab-shortcut-icon" aria-hidden="true">&#128200;</span><strong>Progress</strong><span>Level and steps of each learner</span></a>{% endif %}
+      {% if exams_url %}<a class="ab-shortcut" href="{{ exams_url }}"><span class="ab-shortcut-icon" aria-hidden="true">&#128221;</span><strong>Level exams</strong><span>Sessions and results</span></a>{% endif %}
+      {% if checks_url %}<a class="ab-shortcut" href="{{ checks_url }}"><span class="ab-shortcut-icon" aria-hidden="true">&#9989;</span><strong>Progress checks</strong><span>Sessions and results</span></a>{% endif %}
+      {% if lessons_url %}<a class="ab-shortcut" href="{{ lessons_url }}"><span class="ab-shortcut-icon" aria-hidden="true">&#128218;</span><strong>Lesson content</strong><span>Steps loaded</span></a>{% endif %}
+      {% if users_url %}<a class="ab-shortcut" href="{{ users_url }}"><span class="ab-shortcut-icon" aria-hidden="true">&#128101;</span><strong>Users</strong><span>Accounts</span></a>{% endif %}
+      {% if flags_url %}<a class="ab-shortcut" href="{{ flags_url }}"><span class="ab-shortcut-icon" aria-hidden="true">&#128681;</span><strong>Feature flags</strong><span>Assessment guards, PWA, word of the day</span></a>{% endif %}
+    </nav>
+  </section>
+
+  {% comment %}
+    O mesmo registo que o bloco "sidebar" do Django desenha, com o mesmo
+    template tag e o mesmo filtro, mas dentro do grid desta página. A classe
+    "module" fica de fora de propósito: traz o cabeçalho de fundo cheio do
+    base.css, que aqui não se quer.
+  {% endcomment %}
+  <aside class="ab-index-side" aria-labelledby="ab-log-title">
+    <h2 class="ab-section-title" id="ab-log-title">{% translate 'Recent actions' %}</h2>
+    <div class="ab-log">
+      {% get_admin_log 10 as admin_log for_user user %}
+      {% if not admin_log %}
+        <p class="ab-log-empty">{% translate 'None available' %}</p>
+      {% else %}
+        <ul class="actionlist">
+          {% for entry in admin_log %}
+            <li class="{% if entry.is_addition %}addlink{% endif %}{% if entry.is_change %}changelink{% endif %}{% if entry.is_deletion %}deletelink{% endif %}">
+              <span class="visually-hidden">{% if entry.is_addition %}{% translate 'Added:' %}{% elif entry.is_change %}{% translate 'Changed:' %}{% elif entry.is_deletion %}{% translate 'Deleted:' %}{% endif %}</span>
+              {% if entry.is_deletion or not entry.get_admin_url %}
+                {{ entry.object_repr|to_object_display_value }}
+              {% else %}
+                <a href="{{ entry.get_admin_url }}">{{ entry.object_repr|to_object_display_value }}</a>
+              {% endif %}
+              <br>
+              {% if entry.content_type %}
+                <span class="mini quiet">{% filter capfirst %}{{ entry.content_type.name }}{% endfilter %}</span>
+              {% else %}
+                <span class="mini quiet">{% translate 'Unknown content' %}</span>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+  </aside>
+
+</div>
+{% endblock %}

@@ -1,0 +1,749 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% comment %}
+  api/templates/analytics/dashboard.html — /admin/analytics/ (só staff).
+
+  Segue o tema do admin pelas variáveis CSS dele (--primary, --body-fg,
+  --darkened-bg, --hairline-color…). A folha de estilos da página é
+  api/static/admin/anglobot-analytics.css. Os gráficos (Chart.js, servido pelo
+  Django em api/static/analytics/) lêem as mesmas cores; sem o ficheiro, a
+  página mostra as tabelas sem os gráficos. Dados: api/selectors/analytics.py,
+  juntos em api/views/analytics_dashboard.py.
+
+  A página está em inglês como o resto do admin (LANGUAGE_CODE = "en-us").
+
+  ── A ordem das coisas ──
+
+  Uma faixa de números no topo, a navegação das secções, e depois as secções.
+  A faixa não calcula nada: repete valores que as secções mostram, postos onde
+  o olho cai primeiro.
+
+  Cada secção dá o gráfico antes da tabela, e a tabela longa fica dentro de um
+  <details>: quem vem ver como está o sistema lê a forma; quem vem procurar uma
+  linha abre.
+
+  O chart.umd.min.js é o Chart.js v4.4.9 do site oficial (UMD minificado, MIT)
+  **menos a última linha**, que era «//# sourceMappingURL=chart.umd.js.map» — o
+  .map nunca foi trazido para o projecto. Em desenvolvimento isso não faz
+  diferença (o browser pede o mapa e segue sem ele), mas o collectstatic usa o
+  CompressedManifestStaticFilesStorage do WhiteNoise (config/django/base.py,
+  STORAGES), que reescreve as referências dentro dos ficheiros JS e CSS e
+  rebenta quando uma delas não existe:
+
+      Post-processing 'analytics\chart.umd.min.js' failed!
+      CommandError: The file 'analytics/chart.umd.js.map' could not be found
+
+  Ao actualizar o Chart.js: apagar outra vez a linha do sourceMappingURL, ou
+  trazer também o .map ao lado. E **não** desligar o modo estrito do manifesto
+  (WHITENOISE_MANIFEST_STRICT) para contornar isto — era calar o aviso para
+  toda a aplicação, e o mesmo erro num CSS nosso (um url() a apontar para uma
+  imagem que já não existe) deixava de aparecer no collectstatic, que é
+  exactamente onde tem de aparecer.
+{% endcomment %}
+
+{% block title %}Analytics | AngloBot admin{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/anglobot-analytics.css' %}">
+{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+  {# Chart.js servido pelo próprio Django (api/static/analytics/): nenhuma página contacta um CDN. #}
+  <script src="{% static 'analytics/chart.umd.min.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+<div class="ab">
+
+  {% comment %}
+    O título e a legenda vêm do cabeçalho comum do admin
+    (api/templates/admin/anglobot_pagehead.html), como em todas as outras
+    páginas. Aqui fica só a hora do cálculo, que muda a cada abertura.
+
+    É um bloco comment e não o comentário curto do Django: esse é de uma
+    linha só, e num que ocupe várias o fecho nunca é encontrado — o texto
+    inteiro vai parar à página, que foi o que aconteceu aqui.
+  {% endcomment %}
+  <p class="ab-quiet ab-generated">
+    Computed at {{ generated_at|date:"H:i" }} on {{ generated_at|date:"d/m/Y" }}
+    — reload the page to refresh.
+  </p>
+
+  {# ─── A faixa do topo ──────────────────────────────────────────────────── #}
+  <div class="ab-overview">
+    <div class="ab-kpi">
+      <div class="v">{{ user_counts.total_users }}</div>
+      <div class="l">Learners</div>
+    </div>
+    <div class="ab-kpi">
+      <div class="v">{{ user_counts.active_users }}</div>
+      <div class="l">Active · {{ user_counts.active_days_window }}d</div>
+    </div>
+    {% if lesson_activity.completion_rate is not None %}
+    <div class="ab-kpi {% if lesson_activity.completion_rate >= 75 %}good{% elif lesson_activity.completion_rate >= 50 %}mid{% else %}bad{% endif %}">
+      <div class="v">{{ lesson_activity.completion_rate }}%</div>
+      <div class="l">Steps completed</div>
+    </div>
+    {% endif %}
+    {% if exam_pass_rate.overall_pass_rate is not None %}
+    <div class="ab-kpi {% if exam_pass_rate.overall_pass_rate >= 75 %}good{% elif exam_pass_rate.overall_pass_rate >= 50 %}mid{% else %}bad{% endif %}">
+      <div class="v">{{ exam_pass_rate.overall_pass_rate }}%</div>
+      <div class="l">Exams passed</div>
+    </div>
+    {% endif %}
+    <div class="ab-kpi">
+      <div class="v">{% if curriculum_coverage.coverage_pct is not None %}{{ curriculum_coverage.coverage_pct }}%{% else %}—{% endif %}</div>
+      <div class="l">Units with lessons</div>
+    </div>
+    <div class="ab-kpi {% if moderation.blocked_now %}bad{% endif %}">
+      <div class="v">{{ moderation.blocked_now }}</div>
+      <div class="l">Blocked right now</div>
+    </div>
+  </div>
+
+  <nav class="ab-nav" aria-label="Sections">
+    <a href="#users">Learners</a>
+    <a href="#funnel">Funnel</a>
+    <a href="#study">Study</a>
+    <a href="#lessons">Lessons</a>
+    <a href="#practice">Practice</a>
+    <a href="#exam">Level exam</a>
+    <a href="#abandonment">Drop-offs</a>
+    <a href="#progress">Progress Check</a>
+    <a href="#placement">Placement</a>
+    <a href="#content">Content</a>
+    <a href="#moderation">Moderation</a>
+  </nav>
+
+  {# Os dados que os gráficos lêem. #}
+  {{ level_distribution|json_script:"data-level-distribution" }}
+  {{ exam_pass_rate|json_script:"data-exam-pass-rate" }}
+  {{ study.weeks|json_script:"data-study-weeks" }}
+  {{ placement_stats|json_script:"data-placement-stats" }}
+  {{ funnel_tables|json_script:"data-funnel" }}
+  {{ component_performance|json_script:"data-component-performance" }}
+  {{ abandonment_tables|json_script:"data-abandonment" }}
+
+  {# ─── Learners ─────────────────────────────────────────────────────────── #}
+  <section class="ab-panel" id="users">
+    <h2>Learners</h2>
+    <p class="ab-quiet">
+      A learner is an account that finished onboarding. Active means study time
+      confirmed in the last {{ user_counts.active_days_window }} days. New means
+      onboarding finished within those days — accounts still mid-onboarding are
+      in the funnel below.
+    </p>
+    <div class="ab-kpis">
+      <div class="ab-kpi"><div class="v">{{ user_counts.total_users }}</div><div class="l">Learners</div></div>
+      <div class="ab-kpi"><div class="v">{{ user_counts.active_users }}</div><div class="l">Active in the last {{ user_counts.active_days_window }} days</div></div>
+      <div class="ab-kpi"><div class="v">{{ user_counts.new_users }}</div><div class="l">Finished onboarding in the last {{ user_counts.active_days_window }} days</div></div>
+    </div>
+    <h3>Current level</h3>
+    {% if level_distribution %}
+      <div class="ab-chart"><canvas id="chart-level-distribution" aria-label="Learners per level, UK and US"></canvas></div>
+    {% else %}
+      <div class="ab-empty">No learner has a level yet.</div>
+    {% endif %}
+  </section>
+
+  {# ─── Funnel ───────────────────────────────────────────────────────────── #}
+  <section class="ab-panel" id="funnel">
+    <h2>Funnel</h2>
+    <p class="ab-quiet">
+      Distinct users, staff excluded. Each bar is the share of the accounts
+      created that reached that step.
+    </p>
+    <div class="ab-chart tall"><canvas id="chart-funnel" aria-label="Funnel steps, all time and recent"></canvas></div>
+
+    <details class="ab-more">
+      <summary>The numbers behind the bars</summary>
+      <div class="ab-grid">
+        {% for title, rows in funnel_tables %}
+        <div>
+          <h3>{{ title }}</h3>
+          <table class="ab-table">
+            <thead><tr><th>Step</th><th class="num">Users</th><th class="num">%</th></tr></thead>
+            <tbody>
+              {% for row in rows %}
+              <tr><td>{{ row.label }}</td><td class="num">{{ row.count }}</td><td class="num">{% if row.percent is not None %}{{ row.percent }}%{% else %}—{% endif %}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endfor %}
+      </div>
+    </details>
+  </section>
+
+  {# ─── Study ────────────────────────────────────────────────────────────── #}
+  <section class="ab-panel" id="study">
+    <h2>Study</h2>
+    <p class="ab-quiet">
+      Time confirmed by the study clock, per week (Monday to Sunday, in each
+      learner's local day). Active means at least one minute in the week. The
+      median comes first: one very keen learner pulls the mean up.
+    </p>
+    <div class="ab-chart"><canvas id="chart-study-weeks" aria-label="Active learners per week and minutes studied"></canvas></div>
+
+    <h3>Retention by cohort</h3>
+    <p class="ab-quiet">
+      A cohort is the learners who finished onboarding that week, and the share
+      of them that studied in week 1, 2 and 4 after. "—" means the week has not
+      finished yet.
+    </p>
+    <table class="ab-table">
+      <thead><tr><th>Cohort</th><th class="num">Learners</th><th class="num">Week 1</th><th class="num">Week 2</th><th class="num">Week 4</th></tr></thead>
+      <tbody>
+        {% for row in study.retention %}
+        <tr><td>{{ row.week }}</td><td class="num">{{ row.learners }}</td>
+          <td class="num">{% if row.week_1 is not None %}{{ row.week_1 }}%{% else %}—{% endif %}</td>
+          <td class="num">{% if row.week_2 is not None %}{{ row.week_2 }}%{% else %}—{% endif %}</td>
+          <td class="num">{% if row.week_4 is not None %}{{ row.week_4 }}%{% else %}—{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <details class="ab-more">
+      <summary>Week by week, in numbers</summary>
+      <table class="ab-table">
+        <thead><tr><th>Week</th><th class="num">Active</th><th class="num">Median (min)</th><th class="num">Mean (min)</th></tr></thead>
+        <tbody>
+          {% for row in study.weeks %}
+          <tr><td>{{ row.week }}</td><td class="num">{{ row.active }}</td><td class="num">{{ row.median_minutes|default_if_none:"—" }}</td><td class="num">{{ row.mean_minutes|default_if_none:"—" }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </details>
+  </section>
+
+  {# ─── Lessons ──────────────────────────────────────────────────────────── #}
+  <section class="ab-panel" id="lessons">
+    <h2>Lessons</h2>
+    <p class="ab-quiet">
+      Steps with a script (new engine), UK and US together. First-try accuracy
+      counts completed steps only — it is the number the learner sees in the
+      summary.
+    </p>
+    <div class="ab-kpis">
+      <div class="ab-kpi"><div class="v">{{ lesson_activity.learners }}</div><div class="l">Learners with lessons</div></div>
+      <div class="ab-kpi"><div class="v">{{ lesson_activity.started }}</div><div class="l">Steps started</div></div>
+      <div class="ab-kpi"><div class="v">{{ lesson_activity.completed }}</div><div class="l">Steps completed</div></div>
+      {% if lesson_activity.completion_rate is not None %}
+      <div class="ab-kpi {% if lesson_activity.completion_rate >= 75 %}good{% elif lesson_activity.completion_rate >= 50 %}mid{% else %}bad{% endif %}">
+        <div class="v">{{ lesson_activity.completion_rate }}%</div><div class="l">Completion rate</div>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if lesson_activity.by_step %}
+      <details class="ab-more">
+        <summary>Step by step ({{ lesson_activity.by_step|length }} rows)</summary>
+        <div class="ab-table-wrap">
+          <table class="ab-table">
+            <thead><tr><th>Unit</th><th>Step</th><th class="num">Started</th><th class="num">Completed</th><th class="num">Completion</th><th class="num">First try</th><th>Most missed</th></tr></thead>
+            <tbody>
+              {% for row in lesson_activity.by_step %}
+              <tr>
+                <td><strong>{{ row.unit_code }}</strong><br><span class="ab-quiet">{{ row.unit_title }}</span></td>
+                <td>{{ row.step_label }}</td>
+                <td class="num">{{ row.started }}</td>
+                <td class="num">{{ row.completed }}</td>
+                <td class="num"><span class="ab-badge {% if row.completion_rate >= 75 %}good{% elif row.completion_rate >= 50 %}mid{% else %}bad{% endif %}">{{ row.completion_rate }}%</span></td>
+                <td class="num">{% if row.first_try_rate is not None %}<span class="ab-badge {% if row.first_try_rate >= 75 %}good{% elif row.first_try_rate >= 50 %}mid{% else %}bad{% endif %}">{{ row.first_try_rate }}%</span>{% else %}<span class="ab-quiet">—</span>{% endif %}</td>
+                <td>{% if row.top_misses %}<ul class="ab-misses">{% for miss in row.top_misses %}<li>{{ miss.answer }} <span class="n">×{{ miss.count }}</span></li>{% endfor %}</ul>{% else %}<span class="ab-quiet">—</span>{% endif %}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    {% else %}
+      <div class="ab-empty">No scripted step has been started yet.</div>
+    {% endif %}
+  </section>
+
+  {# ─── Practice ─────────────────────────────────────────────────────────── #}
+  <section class="ab-panel" id="practice">
+    <h2>Practice</h2>
+    <p class="ab-quiet">
+      First attempts at the exercise bank; first-try accuracy is correct answers
+      over the total number of questions.
+    </p>
+    {% if practice.skills %}
+      <table class="ab-table">
+        <thead><tr><th>Skill</th><th class="num">Attempts</th><th class="num">Learners</th><th class="num">First try</th></tr></thead>
+        <tbody>
+          {% for row in practice.skills %}
+          <tr><td>{{ row.skill }}</td><td class="num">{{ row.attempts }}</td><td class="num">{{ row.learners }}</td><td class="num">{% if row.first_try_rate is not None %}{{ row.first_try_rate }}%{% else %}—{% endif %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      {% if practice.worst %}
+      <details class="ab-more">
+        <summary>Hardest exercises — lowest first-try accuracy, at least {{ practice.min_attempts }} attempts</summary>
+        <div class="ab-table-wrap">
+          <table class="ab-table">
+            <thead><tr><th>Unit</th><th>Edition</th><th>Skill</th><th>Type</th><th>Topic</th><th class="num">Attempts</th><th class="num">First try</th></tr></thead>
+            <tbody>
+              {% for row in practice.worst %}
+              <tr><td>{{ row.unit_code }}</td><td>{{ row.variant }}</td><td>{{ row.skill }}</td><td>{{ row.exercise_type }}</td><td>{{ row.topic }}</td><td class="num">{{ row.attempts }}</td><td class="num">{{ row.first_try_rate }}%</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+      {% else %}
+        <div class="ab-empty">No exercise has enough attempts yet.</div>
+      {% endif %}
+    {% else %}
+      <div class="ab-empty">No attempt at the Practice bank yet.</div>
+    {% endif %}
+  </section>
+
+  {# ─── Level exam ───────────────────────────────────────────────────────── #}
+  <section class="ab-panel" id="exam">
+    <h2>Level exam</h2>
+    <p class="ab-quiet">
+      "Passed" means the session certified some level, including a lower one.
+      "Reached target" means it certified the level it attempted.
+    </p>
+    {% if exam_pass_rate.overall_pass_rate is not None %}
+      <div class="ab-kpis">
+        <div class="ab-kpi"><div class="v">{{ exam_pass_rate.overall_attempts }}</div><div class="l">Exams completed</div></div>
+        <div class="ab-kpi {% if exam_pass_rate.overall_pass_rate >= 75 %}good{% elif exam_pass_rate.overall_pass_rate >= 50 %}mid{% else %}bad{% endif %}"><div class="v">{{ exam_pass_rate.overall_pass_rate }}%</div><div class="l">Passed</div></div>
+        <div class="ab-kpi {% if exam_pass_rate.overall_reached_target_rate >= 75 %}good{% elif exam_pass_rate.overall_reached_target_rate >= 50 %}mid{% else %}bad{% endif %}"><div class="v">{{ exam_pass_rate.overall_reached_target_rate }}%</div><div class="l">Reached the level attempted</div></div>
+      </div>
+
+      <div class="ab-grid">
+        <div>
+          <h3>Pass rate by level</h3>
+          <div class="ab-chart"><canvas id="chart-pass-rate-by-level" aria-label="Pass rate per level"></canvas></div>
+        </div>
+        <div>
+          <h3>Component average by level</h3>
+          <div class="ab-chart"><canvas id="chart-components" aria-label="Average score per component, per level"></canvas></div>
+        </div>
+      </div>
+
+      <details class="ab-more">
+        <summary>Component averages, in numbers</summary>
+        <div class="ab-table-wrap">
+          <table class="ab-table">
+            <thead><tr><th>Level</th><th class="num">Exams</th><th class="num">Reading</th><th class="num">Use of English</th><th class="num">Writing</th><th class="num">Listening</th><th class="num">Speaking</th></tr></thead>
+            <tbody>
+              {% for row in component_performance %}
+              <tr><td><strong>{{ row.level }}</strong></td><td class="num">{{ row.sessions }}</td>
+                <td class="num">{% if row.reading is not None %}{{ row.reading }}%{% else %}—{% endif %}</td>
+                <td class="num">{% if row.use_of_english is not None %}{{ row.use_of_english }}%{% else %}—{% endif %}</td>
+                <td class="num">{% if row.writing is not None %}{{ row.writing }}%{% else %}—{% endif %}</td>
+                <td class="num">{% if row.listening is not None %}{{ row.listening }}%{% else %}—{% endif %}</td>
+                <td class="num">{% if row.speaking is not None %}{{ row.speaking }}%{% else %}—{% endif %}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    {% else %}
+      <div class="ab-empty">No level exam has been completed yet.</div>
+    {% endif %}
+  </section>
+
+  {# ─── Drop-offs ────────────────────────────────────────────────────────── #}
+  <section class="ab-panel" id="abandonment">
+    <h2>Drop-offs</h2>
+    <p class="ab-quiet">
+      How sessions ended, per level. The drop-off rate is abandoned over
+      started, leaving out the ones still running and the technical failures.
+    </p>
+    <div class="ab-grid">
+      <div>
+        <h3>Level exam</h3>
+        <div class="ab-chart"><canvas id="chart-abandonment-exam" aria-label="Level exam sessions by outcome"></canvas></div>
+      </div>
+      <div>
+        <h3>Progress Check</h3>
+        <div class="ab-chart"><canvas id="chart-abandonment-check" aria-label="Progress Check sessions by outcome"></canvas></div>
+      </div>
+    </div>
+
+    <details class="ab-more">
+      <summary>Outcomes, in numbers</summary>
+      <div class="ab-grid">
+        {% for title, rows in abandonment_tables %}
+        <div>
+          <h3>{{ title }}</h3>
+          {% if rows %}
+          <table class="ab-table">
+            <thead><tr><th>Level</th><th class="num">Started</th><th class="num">Completed</th><th class="num">Abandoned</th><th class="num">Technical</th><th class="num">Drop-off</th></tr></thead>
+            <tbody>
+              {% for row in rows %}
+              <tr><td>{{ row.label }}</td><td class="num">{{ row.started }}</td><td class="num">{{ row.completed }}</td><td class="num">{{ row.abandoned }}</td><td class="num">{{ row.technical_failure }}</td><td class="num">{% if row.abandon_rate is not None %}{{ row.abandon_rate }}%{% else %}—{% endif %}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}<div class="ab-empty">No session yet.</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </details>
+  </section>
+
+  {# ─── Progress Check ───────────────────────────────────────────────────── #}
+  <section class="ab-panel" id="progress">
+    <h2>Progress Check — where learners get stuck</h2>
+    <p class="ab-quiet">The 10 units with the lowest pass rate, among those with at least 3 attempts.</p>
+    {% if stuck_points %}
+      <div class="ab-table-wrap">
+        <table class="ab-table">
+          <thead><tr><th>Unit</th><th>Code</th><th class="num">Attempts</th><th class="num">Pass rate</th></tr></thead>
+          <tbody>
+            {% for row in stuck_points %}
+            <tr>
+              <td>{{ row.unit_title }}</td><td>{{ row.unit_code }}</td><td class="num">{{ row.attempts }}</td>
+              <td class="num"><span class="ab-badge {% if row.pass_rate >= 75 %}good{% elif row.pass_rate >= 50 %}mid{% else %}bad{% endif %}">{{ row.pass_rate }}%</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="ab-empty">Not enough attempts yet (3 per unit).</div>
+    {% endif %}
+  </section>
+
+  {# ─── Placement ────────────────────────────────────────────────────────── #}
+  <section class="ab-panel" id="placement">
+    <h2>Placement test — IRT/CAT engine</h2>
+    <p class="ab-quiet">
+      Technical validation of the adaptive test: the smaller the standard error
+      (SEM), the more precise the estimate.
+    </p>
+    {% if placement_stats.total_attempts > 0 %}
+      <div class="ab-kpis">
+        <div class="ab-kpi"><div class="v">{{ placement_stats.total_attempts }}</div><div class="l">Attempts</div></div>
+        <div class="ab-kpi"><div class="v">{{ placement_stats.avg_questions }}</div><div class="l">Questions to converge (mean)</div></div>
+        <div class="ab-kpi"><div class="v">{{ placement_stats.avg_sem }}</div><div class="l">Mean SEM (standard error)</div></div>
+        <div class="ab-kpi"><div class="v">{{ placement_stats.avg_theta }}</div><div class="l">Mean θ (estimated ability)</div></div>
+      </div>
+      <h3>Final level</h3>
+      <div class="ab-chart"><canvas id="chart-placement-levels" aria-label="Final placement level"></canvas></div>
+    {% else %}
+      <div class="ab-empty">No placement test completed since results started being stored.</div>
+    {% endif %}
+  </section>
+
+  {# ─── Content ──────────────────────────────────────────────────────────── #}
+  <section class="ab-panel" id="content">
+    <h2>Content loaded</h2>
+    <p class="ab-quiet">
+      Lessons by the content actually loaded (<code>load_lessons</code>); steps
+      counted in the UK edition.
+    </p>
+    <div class="ab-kpis">
+      <div class="ab-kpi">
+        <div class="v">{% if curriculum_coverage.coverage_pct is not None %}{{ curriculum_coverage.coverage_pct }}%{% else %}—{% endif %}</div>
+        <div class="l">Units with lessons ({{ curriculum_coverage.units_with_content }} of {{ curriculum_coverage.total_units }})</div>
+      </div>
+    </div>
+
+    {% if curriculum_coverage.by_level %}
+    <h3>Lessons by level</h3>
+    <div class="ab-table-wrap">
+      <table class="ab-table">
+        <thead><tr><th>Level</th><th class="num">Units</th><th class="num">With lessons</th><th class="num">Steps</th><th class="num">On the new engine</th><th>Migration progress</th></tr></thead>
+        <tbody>
+          {% for row in curriculum_coverage.by_level %}
+          <tr>
+            <td><strong>{{ row.level }}</strong></td>
+            <td class="num">{{ row.units }}</td>
+            <td class="num{% if row.units_with_content == 0 %} zero{% endif %}">{{ row.units_with_content }}</td>
+            <td class="num">{{ row.steps }}</td>
+            <td class="num">{{ row.script_steps }}</td>
+            <td>{% if row.steps %}<div class="ab-bar" title="{{ row.script_steps }} of {{ row.steps }}"><span style="width: {% widthratio row.script_steps row.steps 100 %}%"></span></div>{% else %}<span class="ab-quiet">—</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    <h3>Level exam exercises</h3>
+    <div class="ab-table-wrap">
+      <table class="ab-table">
+        <thead><tr><th>Level</th><th>Edition</th>{% for label in exam_modules %}<th class="num">{{ label }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in exam_matrix %}
+          <tr>
+            <td><strong>{{ row.level }}</strong></td><td>{{ row.variant }}</td>
+            {% for count in row.cells %}<td class="num{% if count == 0 %} zero{% endif %}">{{ count }}</td>{% endfor %}
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="ab-quiet">No active level.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="ab-quiet">In red: combinations with no exercise loaded.</p>
+  </section>
+
+  {# ─── Moderation ───────────────────────────────────────────────────────── #}
+  <section class="ab-panel" id="moderation">
+    <h2>Chat moderation</h2>
+    <p class="ab-quiet">
+      Per account, across every conversation — a roadmap step, a Practice
+      lesson or free talk. Warnings in force from the last 24 hours, and the
+      one-hour blocks still running. A block also closes the level exam and the
+      Progress Check.
+    </p>
+    <div class="ab-kpis">
+      <div class="ab-kpi {% if moderation.users_with_warnings %}mid{% endif %}"><div class="v">{{ moderation.users_with_warnings }}</div><div class="l">Learners with warnings</div></div>
+      <div class="ab-kpi {% if moderation.blocked_now %}bad{% endif %}"><div class="v">{{ moderation.blocked_now }}</div><div class="l">Blocked right now</div></div>
+      <div class="ab-kpi"><div class="v">{{ moderation.meaning_asked }}</div><div class="l">Asked what a swear word means</div></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/**
+ * Os gráficos da página. Tudo o que lêem vem dos <script type="application/json">
+ * que o json_script escreveu acima — nenhum número é calculado aqui.
+ *
+ * As cores saem das variáveis do tema do admin, por isso mudam com o
+ * alternador claro/escuro sem haver uma segunda paleta escrita à mão.
+ */
+(function () {
+  if (typeof Chart === "undefined") return;
+
+  const css = getComputedStyle(document.documentElement);
+  const cssVar = (name, fallback) => (css.getPropertyValue(name) || "").trim() || fallback;
+
+  const quiet = cssVar("--body-quiet-color", "#666");
+  const grid = cssVar("--hairline-color", "#e5e5e5");
+  const primary = cssVar("--primary", "#4338ca");
+  const secondary = cssVar("--secondary", "#312e81");
+
+  const palette = {
+    uk: secondary,
+    us: "#f59e0b",
+    pass: "#10b981",
+    target: primary,
+    other: "#8b5cf6",
+    allTime: primary,
+    recent: "#8dff69",
+    completed: "#10b981",
+    abandoned: "#ef4444",
+    technical: "#f59e0b",
+    running: "#6b7280",
+  };
+
+  Chart.defaults.color = quiet;
+  Chart.defaults.borderColor = grid;
+  Chart.defaults.font.family = cssVar("--font-family-primary", "system-ui, sans-serif");
+  Chart.defaults.font.weight = 600;
+  Chart.defaults.maintainAspectRatio = false;
+  Chart.defaults.plugins.legend.labels.boxWidth = 12;
+  Chart.defaults.plugins.legend.labels.usePointStyle = true;
+  Chart.defaults.plugins.legend.labels.pointStyle = "rectRounded";
+
+  const readJson = (id) => {
+    const el = document.getElementById(id);
+    return el ? JSON.parse(el.textContent) : null;
+  };
+  const canvas = (id) => document.getElementById(id);
+
+  const percentAxis = { beginAtZero: true, max: 100, ticks: { callback: (v) => v + "%" } };
+  const countAxis = { beginAtZero: true, ticks: { precision: 0 } };
+  const bar = { borderRadius: 6, maxBarThickness: 44 };
+  const pctTooltip = { callbacks: { label: (c) => `${c.dataset.label}: ${c.parsed.x ?? c.parsed.y}%` } };
+
+  /* ── Alunos por nível, empilhado por edição ─────────────────────────────── */
+  const levels = readJson("data-level-distribution");
+  if (levels && levels.length && canvas("chart-level-distribution")) {
+    new Chart(canvas("chart-level-distribution"), {
+      type: "bar",
+      data: {
+        labels: levels.map((r) => r.level),
+        datasets: [
+          { label: "UK", data: levels.map((r) => r.uk), backgroundColor: palette.uk, ...bar },
+          { label: "US", data: levels.map((r) => r.us), backgroundColor: palette.us, ...bar },
+        ],
+      },
+      options: { scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, ...countAxis } } },
+    });
+  }
+
+  /* ── O funil, em barras horizontais ──────────────────────────────────────
+     Um funil lê-se de cima para baixo; em barras verticais o degrau deixa de
+     se ver. Os dois períodos ficam lado a lado no mesmo passo, em percentagem,
+     que é o que os torna comparáveis mesmo com totais diferentes. */
+  const funnel = readJson("data-funnel");
+  if (funnel && funnel.length && canvas("chart-funnel")) {
+    const steps = funnel[0][1].map((row) => row.label);
+    new Chart(canvas("chart-funnel"), {
+      type: "bar",
+      data: {
+        labels: steps,
+        datasets: funnel.map(([title, rows], i) => ({
+          label: title,
+          data: rows.map((row) => row.percent),
+          backgroundColor: i === 0 ? palette.allTime : palette.recent,
+          ...bar,
+        })),
+      },
+      options: {
+        indexAxis: "y",
+        scales: { x: percentAxis, y: { grid: { display: false } } },
+        plugins: { tooltip: pctTooltip },
+      },
+    });
+  }
+
+  /* ── Estudo: activos em barras, minutos em linha ─────────────────────────
+     Duas grandezas com escalas diferentes no mesmo gráfico: o número de
+     alunos à esquerda, os minutos à direita. Ver as duas juntas é o que diz
+     se uma semana fraca foi por serem menos alunos ou por terem estudado
+     menos. */
+  const weeks = readJson("data-study-weeks");
+  if (weeks && weeks.length && canvas("chart-study-weeks")) {
+    new Chart(canvas("chart-study-weeks"), {
+      data: {
+        labels: weeks.map((r) => r.week),
+        datasets: [
+          {
+            type: "bar", label: "Active learners", yAxisID: "y",
+            data: weeks.map((r) => r.active), backgroundColor: palette.target, ...bar,
+          },
+          {
+            type: "line", label: "Median minutes", yAxisID: "minutes",
+            data: weeks.map((r) => r.median_minutes),
+            borderColor: palette.recent, backgroundColor: palette.recent,
+            borderWidth: 2, tension: 0.3, pointRadius: 3, spanGaps: true,
+          },
+          {
+            type: "line", label: "Mean minutes", yAxisID: "minutes",
+            data: weeks.map((r) => r.mean_minutes),
+            borderColor: palette.us, backgroundColor: palette.us,
+            borderWidth: 2, borderDash: [5, 4], tension: 0.3, pointRadius: 3, spanGaps: true,
+          },
+        ],
+      },
+      options: {
+        scales: {
+          x: { grid: { display: false } },
+          y: { ...countAxis, position: "left", title: { display: true, text: "Learners" } },
+          minutes: {
+            ...countAxis, position: "right", grid: { drawOnChartArea: false },
+            title: { display: true, text: "Minutes" },
+          },
+        },
+      },
+    });
+  }
+
+  /* ── Aprovação por nível ─────────────────────────────────────────────────── */
+  const exam = readJson("data-exam-pass-rate");
+  if (exam && exam.by_level && exam.by_level.length && canvas("chart-pass-rate-by-level")) {
+    new Chart(canvas("chart-pass-rate-by-level"), {
+      type: "bar",
+      data: {
+        labels: exam.by_level.map((r) => r.level),
+        datasets: [
+          { label: "Passed", data: exam.by_level.map((r) => r.pass_rate), backgroundColor: palette.pass, ...bar },
+          { label: "Reached target", data: exam.by_level.map((r) => r.reached_target_rate), backgroundColor: palette.target, ...bar },
+        ],
+      },
+      options: { scales: { x: { grid: { display: false } }, y: percentAxis }, plugins: { tooltip: pctTooltip } },
+    });
+  }
+
+  /* ── Componentes, em teia ────────────────────────────────────────────────
+     Cinco componentes por nível: a tabela obriga a comparar números coluna a
+     coluna, a teia mostra a forma de cada nível de uma vez — onde é que o
+     Writing se afasta do Reading, e em que nível isso começa. */
+  const components = readJson("data-component-performance");
+  if (components && components.length && canvas("chart-components")) {
+    const axes = [
+      ["reading", "Reading"],
+      ["use_of_english", "Use of English"],
+      ["writing", "Writing"],
+      ["listening", "Listening"],
+      ["speaking", "Speaking"],
+    ];
+    const ring = [primary, palette.us, palette.pass, palette.other, "#ec4899", "#06b6d4"];
+    new Chart(canvas("chart-components"), {
+      type: "radar",
+      data: {
+        labels: axes.map(([, label]) => label),
+        datasets: components.map((row, i) => ({
+          label: row.level,
+          data: axes.map(([key]) => row[key]),
+          borderColor: ring[i % ring.length],
+          backgroundColor: "transparent",
+          borderWidth: 2,
+          pointRadius: 2,
+          spanGaps: true,
+        })),
+      },
+      options: {
+        scales: { r: { beginAtZero: true, max: 100, ticks: { display: false }, angleLines: { color: grid } } },
+        plugins: { tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${c.parsed.r}%` } } },
+      },
+    });
+  }
+
+  /* ── Como acabaram as sessões ────────────────────────────────────────────
+     Empilhado e não agrupado: a altura da barra é o total de sessões
+     começadas, e cada cor é uma fatia dela. Concluídas, abandonadas e falha
+     técnica somam menos do que as começadas quando há sessões a decorrer; a
+     diferença aparece como "Still running", calculada aqui a partir das
+     quatro colunas que a linha já traz. */
+  const abandonment = readJson("data-abandonment");
+  const outcomeChart = (rows, target) => {
+    if (!rows || !rows.length || !canvas(target)) return;
+    new Chart(canvas(target), {
+      type: "bar",
+      data: {
+        labels: rows.map((r) => r.label),
+        datasets: [
+          { label: "Completed", data: rows.map((r) => r.completed), backgroundColor: palette.completed, ...bar },
+          { label: "Abandoned", data: rows.map((r) => r.abandoned), backgroundColor: palette.abandoned, ...bar },
+          { label: "Technical failure", data: rows.map((r) => r.technical_failure), backgroundColor: palette.technical, ...bar },
+          {
+            label: "Still running",
+            data: rows.map((r) => r.started - r.completed - r.abandoned - r.technical_failure),
+            backgroundColor: palette.running, ...bar,
+          },
+        ],
+      },
+      options: { scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, ...countAxis } } },
+    });
+  };
+  if (abandonment && abandonment.length) {
+    outcomeChart(abandonment[0][1], "chart-abandonment-exam");
+    outcomeChart(abandonment[1][1], "chart-abandonment-check");
+  }
+
+  /* ── Nível final do placement ────────────────────────────────────────────── */
+  const placement = readJson("data-placement-stats");
+  if (placement && placement.level_distribution && placement.level_distribution.length && canvas("chart-placement-levels")) {
+    new Chart(canvas("chart-placement-levels"), {
+      type: "bar",
+      data: {
+        labels: placement.level_distribution.map((r) => r.level),
+        datasets: [
+          { label: "Attempts", data: placement.level_distribution.map((r) => r.count), backgroundColor: palette.other, ...bar },
+        ],
+      },
+      options: {
+        scales: { x: { grid: { display: false } }, y: countAxis },
+        plugins: { legend: { display: false } },
+      },
+    });
+  }
+})();
+</script>
+{% endblock %}

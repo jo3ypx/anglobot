@@ -1,0 +1,80 @@
+{% extends "admin/base.html" %}
+{% load static anglobot_admin %}
+{% comment %}
+  api/templates/admin/base_site.html — sobrepõe o base_site.html do Django com
+  dois fins: carregar o tema (api/static/admin/anglobot.css) e pôr o nome do
+  site no cabeçalho.
+
+  O bloco onde o tema entra é o "extrastyle", que no base.html do Django vem
+  depois do base.css e do dark_mode.css: é isso que faz as variáveis deste
+  ficheiro ganharem a cascata. As páginas que também usam "extrastyle" — o
+  admin/anglobot_index.html e o analytics/dashboard.html — chamam
+  {{ block.super }}, por isso continuam a receber o tema.
+
+  Esta sobreposição repete cinco blocos do template de origem ("title",
+  "branding", "nav-global", "header" e "nav-breadcrumbs") e substitui o
+  "nav-sidebar". Numa actualização do Django, conferir que o base_site.html e
+  o base.html novos não trazem mais nada nestes blocos.
+
+  ── Porque é que o cabeçalho e os breadcrumbs saem ──
+
+  A navegação inteira passa para a barra lateral, como no dashboard da
+  aplicação. O cabeçalho do Django não desaparece por CSS: o base.html
+  embrulha-o num {% templatetag openblock %} block header {% templatetag closeblock %},
+  e esvaziar esse bloco tira o elemento do documento — nada de texto escondido
+  para um leitor de ecrã encontrar.
+
+  Os breadcrumbs saem pela mesma razão, e o bloco esvaziado leva a <nav> e o
+  seu aria-label com ele. Quem orienta a página passa a ser o <h1> do título,
+  que continua dentro do conteúdo.
+
+  O admin/index.html do Django também esvazia o "nav-sidebar" e o
+  "nav-breadcrumbs"; por isso o anglobot_index.html tem de repor a barra
+  lateral, senão o índice fica sem navegação nenhuma.
+{% endcomment %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:"AngloBot admin" }}{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'admin/anglobot.css' %}">
+{% endblock %}
+
+{% comment %}
+  O JavaScript da barra lateral: memória dos grupos abertos e o botão de abrir
+  a barra em ecrãs estreitos. Vai no "extrahead" com `defer`, que é onde o
+  base.html do Django põe os seus. A navegação funciona sem ele — ver o
+  cabeçalho do próprio ficheiro.
+{% endcomment %}
+{% block extrahead %}
+  {{ block.super }}
+  <script src="{% static 'admin/anglobot-admin.js' %}" defer></script>
+{% endblock %}
+
+{% comment %}
+  O "branding" e o "nav-global" vivem dentro do "header", que este ficheiro
+  esvazia: ficam aqui vazios para nada do cabeçalho do Django entrar por um
+  template filho que os volte a preencher. A marca passou para a barra
+  lateral, e o alternador de tema com ela.
+{% endcomment %}
+{% block branding %}{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block header %}{% endblock %}
+
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block nav-sidebar %}{% include "admin/anglobot_sidebar.html" %}{% endblock %}
+
+{% comment %}
+  O cabeçalho de todas as páginas, no lugar do <h1> solto do Django.
+
+  O "content_subtitle" fica vazio porque o subtítulo passou para dentro do
+  cabeçalho: mantê-lo aqui dava dois, um dentro e outro logo abaixo. E o <h2>
+  que ele desenhava ficava, na ordem do documento, a seguir a um <h1> de outra
+  caixa — o que um leitor de ecrã lê como uma secção do título, que não é.
+{% endcomment %}
+{% block content_title %}{% anglobot_pagehead %}{% endblock %}
+
+{% block content_subtitle %}{% endblock %}

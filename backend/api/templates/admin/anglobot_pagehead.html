@@ -1,0 +1,21 @@
+{% comment %}
+  api/templates/admin/anglobot_pagehead.html — o cabeçalho de todas as páginas
+  do admin. Montado pelo templatetag `anglobot_pagehead`
+  (api/templatetags/anglobot_admin.py) e posto no bloco "content_title" pelo
+  base_site.html.
+
+  Três partes: a legenda com o grupo da barra lateral, o título, e uma linha
+  que diz o que se faz na página. O subtítulo do Django — que num formulário de
+  edição é o objecto que se está a ver — fica por baixo do título.
+
+  O <h1> é sempre desenhado, mesmo com o título vazio, para nenhuma página do
+  admin ficar sem cabeçalho: sem ele, o primeiro título da página passava a ser
+  o de uma secção qualquer do conteúdo, e um leitor de ecrã começava a leitura
+  a meio.
+{% endcomment %}
+<div class="ab-pagehead">
+  {% if legenda %}<p class="ab-pagehead-eyebrow">{{ legenda }}</p>{% endif %}
+  <h1>{{ titulo }}</h1>
+  {% if subtitulo %}<p class="ab-pagehead-subtitle">{{ subtitulo }}</p>{% endif %}
+  {% if linha %}<p class="ab-pagehead-blurb">{{ linha }}</p>{% endif %}
+</div>

@@ -1,0 +1,82 @@
+{% extends "admin/base_site.html" %}
+{% load admin_urls %}
+{% comment %}
+  api/templates/admin/action_confirmation.html — o passo intermédio das acções
+  em massa, montado por api/admin_confirmation.py:confirmation_page.
+
+  O formulário reenvia para o changelist da lista de onde a acção partiu
+  (action="") com o nome da acção, as linhas seleccionadas e o campo
+  `confirmation`. Sem esse campo a acção volta a mostrar esta página, por isso
+  um reenvio do formulário do browser nunca salta a confirmação.
+
+  Segue o tema pelas variáveis do admin (--body-fg, --darkened-bg,
+  --hairline-color, --error-fg), como o resto das páginas próprias.
+{% endcomment %}
+
+{% comment %}
+  Não há bloco de breadcrumbs: o base_site.html esvazia o "nav-breadcrumbs" do
+  Django, que é quem embrulha o "breadcrumbs", e a navegação vive toda na barra
+  lateral. O <h1> do título é o que orienta a página.
+{% endcomment %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <style>
+    .ab-confirm { max-width: 900px; }
+    .ab-confirm .ab-warning { border: 1px solid var(--error-fg); border-radius: var(--ab-radius, 14px);
+                              padding: 16px 18px; margin: 0 0 20px; background: var(--darkened-bg); }
+    .ab-confirm .ab-warning p { margin: 0 0 10px; font-weight: 700; color: var(--body-fg); }
+    .ab-confirm .ab-warning ul { margin: 0; padding-left: 20px; }
+    .ab-confirm .ab-warning li { margin: 0 0 4px; color: var(--body-fg); }
+    .ab-confirm .ab-irreversible { margin: 10px 0 0; color: var(--error-fg); font-weight: 700; }
+    .ab-confirm .ab-count { font-size: 1.1rem; font-weight: 700; margin: 0 0 8px; }
+    .ab-confirm .ab-objects { border: 1px solid var(--hairline-color); border-radius: var(--ab-radius, 14px);
+                              padding: 14px 18px; margin: 0 0 20px; background: var(--darkened-bg); }
+    .ab-confirm .ab-objects ul { margin: 0; padding-left: 20px; }
+    .ab-confirm .ab-objects li { margin: 0 0 3px; font-variant-numeric: tabular-nums; }
+    .ab-confirm .ab-hidden { margin: 10px 0 0; color: var(--body-quiet-color); font-size: .85rem; }
+    .ab-confirm .ab-actions { display: flex; gap: 12px; align-items: center; }
+    .ab-confirm .ab-cancel { color: var(--link-fg); }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="ab-confirm">
+  <h1>{{ title }}</h1>
+
+  <div class="ab-warning" role="alert">
+    <p>{{ warning }}</p>
+    <ul>
+      {% for line in consequences %}<li>{{ line }}</li>{% endfor %}
+    </ul>
+    {% if irreversible %}
+      <p class="ab-irreversible">This cannot be undone from the admin.</p>
+    {% endif %}
+  </div>
+
+  <p class="ab-count">{{ total }} row{{ total|pluralize }} selected.</p>
+
+  <div class="ab-objects">
+    <ul>
+      {% for obj in objects %}<li>{{ obj }}</li>{% endfor %}
+    </ul>
+    {% if hidden %}
+      <p class="ab-hidden">… and {{ hidden }} more not listed here.</p>
+    {% endif %}
+  </div>
+
+  <form method="post" action="">
+    {% csrf_token %}
+    {% for value in selected %}
+      <input type="hidden" name="{{ action_checkbox_name }}" value="{{ value }}">
+    {% endfor %}
+    <input type="hidden" name="action" value="{{ action_name }}">
+    <input type="hidden" name="select_across" value="{{ select_across }}">
+    <input type="hidden" name="confirmation" value="yes">
+    <div class="ab-actions">
+      <input type="submit" value="Yes, apply to {{ total }} row{{ total|pluralize }}">
+      <a class="ab-cancel" href="{% url opts|admin_urlname:'changelist' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

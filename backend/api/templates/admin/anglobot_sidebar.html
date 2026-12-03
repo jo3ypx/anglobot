@@ -1,0 +1,121 @@
+{% load i18n static %}
+{% comment %}
+  api/templates/admin/anglobot_sidebar.html — a navegação do admin, à imagem
+  da barra lateral do dashboard da aplicação
+  (frontend/src/components/dashboard/Sidebar.tsx): a marca em cima, os
+  destinos no meio e a conta em baixo.
+
+  Substitui o admin/nav_sidebar.html do Django, que desenha um bloco por app
+  do Django. Os grupos vêm formados de api/admin.py:grouped_app_list.
+
+  ── Porque é que cada grupo é um <details> ──
+
+  São 20 modelos em 5 grupos, mais as onze secções do Analytics. Abertos de
+  uma vez, a lista é mais alta do que qualquer janela e a barra passa a vida a
+  fazer scroll por dentro. Cada grupo abre e fecha, e vem aberto só quando a
+  página que se está a ver lhe pertence — o `has_current` que o
+  `grouped_app_list` calcula, e a comparação do caminho, para o Analytics.
+
+  O <details>/<summary> é o elemento do HTML para isto: dá o botão, o estado
+  aberto/fechado e o anúncio ao leitor de ecrã sem uma linha de JavaScript. O
+  anglobot-admin.js só acrescenta duas coisas por cima: lembrar-se de que
+  grupos ficaram abertos, e o botão de abrir a barra em ecrãs estreitos.
+
+  ── O Analytics ──
+
+  É um grupo como os outros, com as suas onze secções como destinos. A legenda
+  do grupo é, esta sim, um link — o Analytics tem página própria, ao contrário
+  dos grupos de modelos, que são só uma arrumação. As secções e o endereço vêm
+  de api/admin.py, pelo each_context.
+
+  ── Os destinos dos modelos ──
+
+  Saem de `available_apps`, que o AdminSite calcula com as permissões de quem
+  está a ver. Escrever os links à mão, como a aplicação faz, mostrava a um
+  utilizador de staff links para modelos a que ele não tem acesso.
+
+  O "log out" é um formulário POST com csrf_token, e não um link: é assim que
+  o admin/base.html do Django o faz, e o Django 5 deixou de aceitar o logout
+  por GET.
+
+  O alternador de tema é o include de origem. Depende do admin/js/theme.js e
+  dos símbolos SVG, que ficam no base.html e não saem daqui.
+{% endcomment %}
+
+<nav id="ab-sidebar" aria-label="{% translate 'Sidebar' %}">
+
+  <div class="ab-sidebar-top">
+    <a class="ab-sidebar-brand" href="{% url 'admin:index' %}">
+      <img src="{% static 'admin/logo.png' %}" alt="AngloBot">
+    </a>
+
+    {% comment %}
+      Só aparece abaixo de 1024 px (o CSS esconde-o acima). Sem o
+      anglobot-admin.js carregado, o botão não faz nada e a barra fica aberta
+      — é o `hidden` que o script põe, não o template.
+    {% endcomment %}
+    <button type="button" id="ab-nav-toggle" class="ab-nav-toggle"
+            aria-expanded="true" aria-controls="ab-sidebar-scroll" hidden>
+      <span class="ab-nav-toggle-bars" aria-hidden="true"></span>
+      <span>Menu</span>
+    </button>
+  </div>
+
+  <div class="ab-sidebar-scroll" id="ab-sidebar-scroll">
+
+    {% if analytics_url %}
+      <details class="ab-nav-group" data-nav-group="analytics"
+               {% if request.path == analytics_url %}open{% endif %}>
+        <summary class="ab-nav-title">Analytics</summary>
+        <ul>
+          <li>
+            <a class="ab-nav-item{% if request.path == analytics_url %} ab-current{% endif %}"
+               href="{{ analytics_url }}"
+               {% if request.path == analytics_url %}aria-current="page"{% endif %}>Overview</a>
+          </li>
+          {% for section in analytics_sections %}
+            <li><a class="ab-nav-item" href="{{ section.url }}">{{ section.label }}</a></li>
+          {% endfor %}
+        </ul>
+      </details>
+    {% endif %}
+
+    {% for app in available_apps %}
+      <details class="ab-nav-group" data-nav-group="{{ app.app_label }}"
+               {% if app.has_current %}open{% endif %}>
+        <summary class="ab-nav-title">{{ app.name }}</summary>
+        <ul>
+          {% for model in app.models %}
+            <li>
+              {% if model.admin_url %}
+                <a class="ab-nav-item{% if model.admin_url == request.path %} ab-current{% endif %}"
+                   href="{{ model.admin_url }}"
+                   {% if model.admin_url == request.path %}aria-current="page"{% endif %}>{{ model.name }}</a>
+              {% else %}
+                <span class="ab-nav-item ab-nav-off">{{ model.name }}</span>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </details>
+    {% empty %}
+      <p class="ab-nav-title">{% translate 'You don’t have permission to view or edit anything.' %}</p>
+    {% endfor %}
+
+  </div>
+
+  <div class="ab-sidebar-account">
+    <p class="ab-account-name">{% firstof user.get_short_name user.get_username %}</p>
+    <div class="ab-account-links">
+      {% if user.has_usable_password %}
+        <a href="{% url 'admin:password_change' %}">Change password</a>
+      {% endif %}
+      <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+        {% csrf_token %}
+        <button type="submit">Log out</button>
+      </form>
+      {% include "admin/color_theme_toggle.html" %}
+    </div>
+  </div>
+
+</nav>

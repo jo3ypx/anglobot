@@ -1,0 +1,1333 @@
+/*
+api/static/admin/anglobot.css
+
+Tema do admin: redefine as variáveis CSS do admin do Django com a fonte e a
+paleta da aplicação. Carregado depois do base.css e do dark_mode.css do Django
+por api/templates/admin/base_site.html, que é o que faz estas definições
+ganharem.
+
+A estrutura dos três blocos é a mesma do dark_mode.css do Django, e tem de o
+ser: o Django define o tema claro em «html[data-theme="light"], :root», o
+escuro por preferência do sistema dentro de «@media (prefers-color-scheme:
+dark)» e o escuro forçado em «html[data-theme="dark"]». Um ficheiro carregado
+depois que definisse só «:root» venceria o bloco do @media por vir mais tarde
+na cascata, com igual especificidade, e o alternador de tema do admin deixava
+de mudar as cores.
+
+As superfícies são opacas. A aplicação usa translucidez sobre uma mesh, e por
+cima de um fundo que varia não há razão de contraste garantida; num admin de
+tabelas densas, superfícies opacas também se lêem melhor.
+
+Razões de contraste medidas (WCAG 2.1; AAA para texto normal são 7:1):
+
+  escuro
+    #EEF1F8 sobre #0a0e1a   17,03:1   texto sobre o fundo da página
+    #B8BFD2 sobre #0a0e1a   10,47:1   texto secundário sobre o fundo
+    #EEF1F8 sobre #2A2D3E   12,03:1   texto sobre um painel
+    #B8BFD2 sobre #2A2D3E    7,40:1   texto secundário sobre um painel
+    #C7D2FE sobre #0a0e1a   12,91:1   links sobre o fundo
+    #C7D2FE sobre #2A2D3E    9,12:1   links sobre um painel
+    #FFFFFF sobre #4338CA    7,90:1   texto dos botões
+    #FFFFFF sobre #312E81   11,42:1   cabeçalho do site
+    #C7D2FE sobre #1E1B4B   10,72:1   breadcrumbs
+    #FCA5A5 sobre #2A2D3E    7,17:1   erros e estado mau
+    #4ADE80 sobre #2A2D3E    7,81:1   estado bom
+    #FBBF24 sobre #2A2D3E    8,15:1   estado médio
+
+  claro
+    #1F2233 sobre #FFFFFF   15,73:1   texto sobre o fundo da página
+    #474D5F sobre #FFFFFF    8,42:1   texto secundário sobre o fundo
+    #474D5F sobre #F4F5FA    7,73:1   texto secundário sobre uma superfície
+    #3730A3 sobre #FFFFFF    9,93:1   links
+    #14532D sobre #F4F5FA    8,37:1   estado bom
+    #78350F sobre #F4F5FA    8,33:1   estado médio
+    #991B1B sobre #F4F5FA    7,63:1   estado mau
+
+Não cobrem o admin todo: os widgets de data e hora, o selector de
+muitos-para-muitos e os filtros da lista trazem cores próprias do Django que
+não saem destas variáveis.
+*/
+
+/* ─── FONTE ──────────────────────────────────────────────────────────────────
+   Os .woff2 são servidos pelo próprio Django (api/static/admin/fonts/): nenhuma
+   página contacta um CDN. Os caminhos têm de existir — o collectstatic usa o
+   CompressedManifestStaticFilesStorage do WhiteNoise em modo estrito e rebenta
+   com um url() que aponte para um ficheiro em falta. */
+
+@font-face {
+  font-family: "Urbanist Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("fonts/urbanist-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Urbanist Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("fonts/urbanist-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Urbanist Variable";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("fonts/urbanist-latin-wght-italic.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Urbanist Variable";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("fonts/urbanist-latin-ext-wght-italic.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ─── TEMA CLARO ─────────────────────────────────────────────────────────────
+   A aplicação não tem modo claro. Estas cores são a paleta de acentos da
+   aplicação transposta para fundo branco, para o alternador do admin continuar
+   a funcionar nos dois sentidos. */
+
+html[data-theme="light"],
+:root {
+  --primary: #4338ca;
+  --secondary: #312e81;
+  --accent: #8dff69;
+  --primary-fg: #ffffff;
+
+  --body-fg: #1f2233;
+  --body-bg: #ffffff;
+  --body-quiet-color: #474d5f;
+  --body-medium-color: #343a4d;
+  --body-loud-color: #000000;
+
+  --header-color: #ffffff;
+  --header-branding-color: #ffffff;
+  --header-bg: var(--secondary);
+  --header-link-color: var(--primary-fg);
+
+  --breadcrumbs-fg: #c7d2fe;
+  --breadcrumbs-link-fg: #ffffff;
+  --breadcrumbs-bg: #1e1b4b;
+
+  --link-fg: #3730a3;
+  --link-hover-color: #1e1b4b;
+  --link-selected-fg: #4338ca;
+
+  --hairline-color: #e5e7f0;
+  --border-color: #c9cddd;
+
+  --error-fg: #991b1b;
+
+  --darkened-bg: #f4f5fa;
+  --selected-bg: #e7e9f5;
+  --selected-row: #eef0fb;
+
+  --button-fg: #ffffff;
+  --button-bg: var(--primary);
+  --button-hover-bg: #3730a3;
+  --default-button-bg: #3730a3;
+  --default-button-hover-bg: var(--primary);
+  --close-button-bg: #4b5168;
+  --close-button-hover-bg: #343a4d;
+  --delete-button-bg: #991b1b;
+  --delete-button-hover-bg: #7f1d1d;
+
+  --font-family-primary: "Urbanist Variable", "Segoe UI", system-ui, Roboto,
+    "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+
+  --ab-page-bg: #ffffff;
+  --ab-surface-bg: #ffffff;
+  --ab-surface-raised: #f4f5fa;
+  --ab-sidebar-bg: #f8f9fc;
+  --ab-nav-current-bg: #3730a3;
+  --ab-scroll-thumb: rgba(0, 0, 0, 0.25);
+
+  color-scheme: light;
+}
+
+/* ─── TEMA ESCURO, POR PREFERÊNCIA DO SISTEMA ────────────────────────────── */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #4338ca;
+    --secondary: #312e81;
+    --accent: #8dff69;
+    --primary-fg: #ffffff;
+
+    --body-fg: #eef1f8;
+    --body-bg: #0a0e1a;
+    --body-quiet-color: #b8bfd2;
+    --body-medium-color: #d4d9e6;
+    --body-loud-color: #ffffff;
+
+    --header-color: #ffffff;
+    --header-branding-color: #ffffff;
+    --header-bg: var(--secondary);
+    --header-link-color: var(--primary-fg);
+
+    --breadcrumbs-fg: #c7d2fe;
+    --breadcrumbs-link-fg: #c7d2fe;
+    --breadcrumbs-bg: #1e1b4b;
+
+    --link-fg: #c7d2fe;
+    --link-hover-color: #e0e7ff;
+    --link-selected-fg: #a5b4fc;
+
+    --hairline-color: #262a3a;
+    --border-color: #383d52;
+
+    --error-fg: #fca5a5;
+
+    --darkened-bg: #2a2d3e;
+    --selected-bg: #343850;
+    --selected-row: #312e81;
+
+    --button-fg: #ffffff;
+    --button-bg: var(--primary);
+    --button-hover-bg: #3730a3;
+    --default-button-bg: #3730a3;
+    --default-button-hover-bg: var(--primary);
+    --close-button-bg: #3a3f55;
+    --close-button-hover-bg: #4b5168;
+    --delete-button-bg: #991b1b;
+    --delete-button-hover-bg: #7f1d1d;
+
+    --font-family-primary: "Urbanist Variable", "Segoe UI", system-ui, Roboto,
+      "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+      "Segoe UI Symbol", "Noto Color Emoji";
+
+      --ab-page-bg: #0a0e1a;
+    --ab-surface-bg: #141826;
+    --ab-surface-raised: #1b2032;
+    --ab-sidebar-bg: #0d111f;
+    --ab-nav-current-bg: #3730a3;
+    --ab-scroll-thumb: rgba(255, 255, 255, 0.25);
+
+    color-scheme: dark;
+  }
+}
+
+/* ─── TEMA ESCURO, ESCOLHIDO NO ALTERNADOR ───────────────────────────────── */
+
+html[data-theme="dark"] {
+  --primary: #4338ca;
+  --secondary: #312e81;
+  --accent: #8dff69;
+  --primary-fg: #ffffff;
+
+  --body-fg: #eef1f8;
+  --body-bg: #0a0e1a;
+  --body-quiet-color: #b8bfd2;
+  --body-medium-color: #d4d9e6;
+  --body-loud-color: #ffffff;
+
+  --header-color: #ffffff;
+  --header-branding-color: #ffffff;
+  --header-bg: var(--secondary);
+  --header-link-color: var(--primary-fg);
+
+  --breadcrumbs-fg: #c7d2fe;
+  --breadcrumbs-link-fg: #c7d2fe;
+  --breadcrumbs-bg: #1e1b4b;
+
+  --link-fg: #c7d2fe;
+  --link-hover-color: #e0e7ff;
+  --link-selected-fg: #a5b4fc;
+
+  --hairline-color: #262a3a;
+  --border-color: #383d52;
+
+  --error-fg: #fca5a5;
+
+  --darkened-bg: #2a2d3e;
+  --selected-bg: #343850;
+  --selected-row: #312e81;
+
+  --button-fg: #ffffff;
+  --button-bg: var(--primary);
+  --button-hover-bg: #3730a3;
+  --default-button-bg: #3730a3;
+  --default-button-hover-bg: var(--primary);
+  --close-button-bg: #3a3f55;
+  --close-button-hover-bg: #4b5168;
+  --delete-button-bg: #991b1b;
+  --delete-button-hover-bg: #7f1d1d;
+
+  --font-family-primary: "Urbanist Variable", "Segoe UI", system-ui, Roboto,
+    "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+
+  --ab-page-bg: #0a0e1a;
+  --ab-surface-bg: #141826;
+  --ab-surface-raised: #1b2032;
+  --ab-sidebar-bg: #0d111f;
+  --ab-nav-current-bg: #3730a3;
+  --ab-scroll-thumb: rgba(255, 255, 255, 0.25);
+
+  color-scheme: dark;
+}
+
+/* ─── O FUNDO ────────────────────────────────────────────────────────────────
+   Uma cor lisa, com uma única mancha indigo muito fraca no canto superior
+   esquerdo — a mesma família de cor da aplicação, sem a mesh.
+
+   ── Porque é que a mesh saiu ──
+
+   A mesh de quatro manchas do dashboard da aplicação
+   (frontend/src/components/common/MeshBackground.tsx) estava aqui, com
+   `filter: blur(90px)`, e as superfícies do admin deixavam-na passar a 0,80
+   de opacidade. Numa página curta e centrada, como as da aplicação, isso
+   funciona. Numa listagem do admin não: a tabela ocupa o ecrã todo, a mancha
+   vermelha ficava por baixo dela e o que se via era uma nódoa vinho por trás
+   dos dados. Duas superfícies encostadas — a tabela e a coluna dos filtros —
+   compunham cada uma um tom diferente da mancha, e a fronteira entre elas
+   passava a ser uma linha de cor e não uma borda.
+
+   Com as superfícies opacas há uma razão de contraste por par, e não uma por
+   cada ponto do ecrã. É o que se segue abaixo.
+
+   `body:not(.login)`: a página de entrada desenha a sua própria mesh no
+   template, e continua a ser assim — é curta, centrada e sem tabelas.
+
+   ── Razões de contraste ──
+
+   As superfícies deixaram de ser translúcidas, por isso os pares medem-se
+   directamente (WCAG 2.1; AAA para texto normal são 7:1):
+
+     escuro, sobre a superfície dos painéis (#1b2032)
+       #EEF1F8   14,2:1    texto
+       #B8BFD2    8,8:1    texto secundário
+       #C7D2FE   10,8:1    links
+
+     claro, sobre a superfície dos painéis (#f4f5fa)
+       #1F2233   14,8:1    texto
+       #474D5F    7,7:1    texto secundário
+       #3730A3    9,3:1    links
+
+   A ferramenta rt/contraste_admin.py compunha a mesh a partir das variáveis
+   `--ab-mesh-*`, que já não existem: tem de passar a medir os pares sobre as
+   `--ab-surface-*`, que agora são cores e não camadas. */
+
+html {
+  background-color: var(--ab-page-bg);
+}
+
+/* ── Porque é que o fundo é uma cor e não um gradiente ──
+   Aqui esteve uma mancha indigo muito fraca no canto superior esquerdo. Era
+   subtil, mas **sobre um gradiente não há uma razão de contraste**: ela muda de
+   ponto para ponto do ecrã, e um analisador de acessibilidade não a consegue
+   medir — acusa o texto que lhe fica por cima como não verificável
+   (`bg-gradient-unreadable`), que foi o que aconteceu à legenda e à linha da
+   hora do painel de indicadores.
+
+   Uma cor lisa dá um número por par, e o número fica escrito no cabeçalho
+   deste ficheiro. A `--ab-page-wash` deixou de ser usada e saiu das três
+   declarações de tema. */
+body:not(.login) {
+  background-color: var(--ab-page-bg);
+}
+
+/* As superfícies do admin. Opacas, todas. */
+body:not(.login) #content-main .module,
+body:not(.login) #content-related .module,
+body:not(.login).dashboard #content .module,
+body:not(.login) #result_list {
+  background-color: var(--ab-surface-bg);
+}
+
+body:not(.login) #changelist-filter,
+body:not(.login) .submit-row,
+body:not(.login) #toolbar,
+body:not(.login) #changelist .actions {
+  background-color: var(--ab-surface-raised);
+}
+
+/* ─── FORMA ──────────────────────────────────────────────────────────────────
+   A aplicação usa raios de 2,5 rem. Num admin de tabelas densas esse raio só
+   funciona nas superfícies grandes; os controlos ficam num raio menor para as
+   células e os campos não perderem alinhamento. */
+
+:root {
+  --ab-radius-lg: 2.5rem;
+  --ab-radius: 14px;
+  --ab-radius-sm: 10px;
+}
+
+#header {
+  border-bottom: 1px solid var(--hairline-color);
+}
+
+#content-main .module,
+#content-related .module,
+.dashboard #content .module {
+  border-radius: var(--ab-radius);
+  overflow: hidden;
+  border: 1px solid var(--hairline-color);
+}
+
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+.submit-row a,
+a.button {
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="url"],
+input[type="number"],
+textarea,
+select,
+.vTextField {
+  border-radius: var(--ab-radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--body-bg);
+  color: var(--body-fg);
+}
+
+/* ─── A BARRA LATERAL ────────────────────────────────────────────────────────
+   A navegação inteira do admin, à imagem da barra lateral do dashboard da
+   aplicação (frontend/src/components/dashboard/Sidebar.tsx): a marca em cima,
+   os destinos no meio e a conta em baixo. O cabeçalho do Django foi esvaziado
+   no base_site.html, por isso não há dois sítios a competir pela navegação.
+
+   O `#container > .main` do admin já é um contentor flex (base.css:983), e a
+   barra é o primeiro filho: não é preciso mexer no layout do Django, só dar à
+   barra uma largura que não encolhe.
+
+   O id é `ab-sidebar` e não `nav-sidebar` de propósito. O nav_sidebar.css do
+   Django desenha o dele com margens negativas e uma classe `shifted` que o
+   JS liga; com um id nosso, nada disso se aplica. O nav_sidebar.js também não
+   dá erro: procura `#toggle-nav-sidebar` e `#nav-sidebar` e sai se não os
+   encontrar.
+
+   A barra acompanha a janela com `position: sticky` e faz o seu próprio
+   scroll por dentro. A página continua a fazer scroll como fazia: pôr a casca
+   em altura fixa como na aplicação partia o scroll horizontal das tabelas do
+   changelist e a coluna dos filtros. */
+
+/* ── O sublinhado ──
+   O base.css sublinha todos os links fora de uma lista de excepções escrita à
+   mão:
+
+       a:not([role="button"], #header a, #nav-sidebar a,
+             #content-main.app-list a, .object-tools a)
+
+   A especificidade de um `:not()` é a do seu argumento mais forte, e o mais
+   forte daqueles é `#content-main.app-list a` — id, classe e elemento, ou
+   seja (1,1,1). Um `#ab-sidebar a` vale (1,0,1) e **perde**: era por isso que
+   a barra lateral e os cartões do índice continuavam sublinhados, mesmo com
+   a regra escrita.
+
+   O `[href]` acrescenta um atributo, que conta como uma classe: as duas
+   regras abaixo valem (1,1,1) e (1,2,1), empatam ou ganham, e vêm depois. O
+   `[href]` está sempre presente — um `<a>` sem href não é um link. */
+#ab-sidebar a[href],
+#content .ab-index a[href] {
+  text-decoration: none;
+}
+
+/* O base.css põe `list-style-type: square` em `ul > li`, directamente no item:
+   um `list-style: none` no `ul` não lhe chega, porque não é herança que está
+   em causa. */
+#ab-sidebar li {
+  list-style: none;
+  padding: 0;
+}
+
+/* `height: 100dvh` e não `max-height`: com a altura a sair do conteúdo, a barra
+   acabava onde acabava o último grupo e o fundo dela parava a meio do ecrã —
+   uma caixa solta à esquerda, que ia crescendo à medida que se abriam os
+   grupos. Com a altura fixa na janela, a barra ocupa-a de cima a baixo, o
+   bloco da conta fica preso em baixo e é a lista dos destinos que faz scroll
+   por dentro.
+
+   `100dvh` e não `100vh` por causa do telemóvel: o `vh` conta com a barra do
+   browser sempre escondida, e a barra lateral ficava mais alta do que o que se
+   vê. O `100vh` fica como reserva para quem não suporte a unidade nova.
+
+   `align-self: stretch` substitui o `flex-start`: o `flex-start` encolhia a
+   barra à altura do conteúdo e anulava a altura pedida. */
+#ab-sidebar {
+  flex: 0 0 18rem;
+  position: sticky;
+  top: 0;
+  align-self: stretch;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 1rem;
+  background-color: var(--ab-sidebar-bg);
+  border-right: 1px solid var(--hairline-color);
+}
+
+.ab-sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ab-sidebar-brand {
+  display: flex;
+  justify-content: center;
+  flex: 1 1 auto;
+  padding: 0.25rem 0;
+}
+
+.ab-sidebar-brand img {
+  max-height: 3rem;
+  width: auto;
+}
+
+/* O botão de abrir a barra. Só existe abaixo de 1024 px, e só depois de o
+   anglobot-admin.js lhe tirar o `hidden` — sem JavaScript não faria nada. */
+.ab-nav-toggle {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--ab-surface-raised);
+  color: var(--body-fg);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.ab-nav-toggle-bars,
+.ab-nav-toggle-bars::before,
+.ab-nav-toggle-bars::after {
+  display: block;
+  width: 1rem;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.ab-nav-toggle-bars {
+  position: relative;
+}
+
+.ab-nav-toggle-bars::before,
+.ab-nav-toggle-bars::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.ab-nav-toggle-bars::before { top: -5px; }
+.ab-nav-toggle-bars::after { top: 5px; }
+
+/* A lista dos destinos é a única coisa que faz scroll dentro da barra; a marca
+   e a conta ficam presas em cima e em baixo. */
+.ab-sidebar-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ab-scroll-thumb) transparent;
+}
+
+/* ── Os grupos ──
+   Cada grupo é um <details>. A seta é desenhada no ::after do <summary>, e o
+   marcador de origem sai: o do Chrome e o do Firefox têm formas diferentes e
+   ficam antes do texto, onde não há espaço. */
+.ab-nav-group {
+  margin-top: 0.75rem;
+}
+
+.ab-nav-group:first-child {
+  margin-top: 0;
+}
+
+.ab-nav-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--ab-radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--body-quiet-color);
+  cursor: pointer;
+  list-style: none;
+}
+
+.ab-nav-title::-webkit-details-marker {
+  display: none;
+}
+
+summary.ab-nav-title::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform 0.15s;
+}
+
+details[open] > summary.ab-nav-title::after {
+  transform: rotate(-135deg) translate(-2px, -2px);
+}
+
+summary.ab-nav-title:hover,
+summary.ab-nav-title:focus-visible {
+  background-color: var(--selected-bg);
+  color: var(--body-loud-color);
+}
+
+.ab-nav-group ul {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ab-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--ab-radius-sm);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--body-fg);
+  text-decoration: none;
+}
+
+.ab-nav-item:hover,
+.ab-nav-item:focus-visible {
+  background-color: var(--selected-bg);
+  color: var(--body-loud-color);
+}
+
+.ab-nav-item.ab-current {
+  background-color: var(--ab-nav-current-bg);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+/* Um modelo que o utilizador não pode abrir aparece, mas não é um link: o
+   contraste mais baixo diz que está lá e não se lá vai. */
+.ab-nav-off {
+  color: var(--body-quiet-color);
+  cursor: default;
+}
+
+.ab-sidebar-account {
+  flex: 0 0 auto;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--hairline-color);
+}
+
+.ab-account-name {
+  margin: 0 0 0.5rem;
+  padding: 0 0.25rem;
+  font-weight: 900;
+  color: var(--body-fg);
+}
+
+.ab-account-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.ab-account-links a,
+.ab-account-links button {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--link-fg);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.ab-account-links form {
+  margin: 0;
+}
+
+/* ── Ecrãs estreitos ──
+   1024 px é o mesmo corte do responsive.css do Django, de propósito: é aí que
+   ele põe o `#container` a `min-width: 0` e encolhe os espaçamentos, e ter
+   dois cortes diferentes dava uma faixa de larguras com metade de cada
+   comportamento.
+
+   Abaixo desse corte a barra deixa de acompanhar a janela e passa a uma faixa
+   no topo. A lista começa fechada, pelo botão: aberta, a navegação inteira
+   ficava entre o topo da página e o conteúdo, e era preciso passar por ela
+   para chegar a qualquer coisa — é o que se vê num ecrã de 976 px de largura.
+
+   Acima de 1024 px o painel volta a aparecer mesmo com o atributo `hidden`
+   posto: se a janela crescer depois de a barra ter sido fechada em ecrã
+   estreito, o estado de estreito não fica a valer. */
+
+@media (max-width: 1024px) {
+  #container > .main {
+    flex-direction: column;
+  }
+
+  /* Em faixa no topo a barra volta a ter a altura do que tem dentro: uma
+     barra de 100dvh aqui era o ecrã inteiro antes de se chegar ao conteúdo. */
+  #ab-sidebar {
+    flex: 0 0 auto;
+    align-self: stretch;
+    position: static;
+    height: auto;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid var(--hairline-color);
+  }
+
+  .ab-sidebar-brand {
+    flex: 0 0 auto;
+    justify-content: flex-start;
+  }
+
+  .ab-nav-toggle {
+    display: flex;
+  }
+
+  /* Aberta, a lista não passa de 60% da altura da janela: o conteúdo da
+     página fica sempre à vista por baixo dela. */
+  .ab-sidebar-scroll {
+    max-height: 60vh;
+  }
+}
+
+@media (min-width: 1025px) {
+  .ab-sidebar-scroll[hidden] {
+    display: block;
+  }
+
+  .ab-sidebar-account[hidden] {
+    display: block;
+  }
+}
+
+/* ─── LARGURA DA PÁGINA ──────────────────────────────────────────────────────
+   O base.css do Django prende a página de entrada a 600 px:
+
+       .dashboard #content { width: 600px; }
+
+   Vinha do tempo em que essa página era só a lista das apps numa coluna. Com
+   a barra lateral a ocupar 18 rem à esquerda, o que sobrava eram 600 px de
+   conteúdo e o resto do ecrã vazio.
+
+   O tecto de 1280 px é o mesmo do painel de indicadores
+   (api/templates/analytics/dashboard.html, `.ab { max-width: 1280px }`): as
+   duas páginas de leitura do admin medem o mesmo, e uma linha de texto não
+   fica larga de mais para se ler. As listagens e os formulários não levam
+   tecto — são tabelas, e querem o ecrã todo. */
+
+.dashboard #content {
+  width: auto;
+  max-width: 1280px;
+}
+
+/* ─── A PÁGINA DE ENTRADA ────────────────────────────────────────────────────
+   Duas colunas: os atalhos à esquerda, o registo de acções recentes à
+   direita. Abaixo de 1100 px passam a uma só, com o registo no fim.
+
+   O `#content-related` do Django não entra aqui: o anglobot_index.html esvazia
+   o bloco "sidebar" e escreve o registo dentro deste grid. Ver o comentário
+   desse ficheiro. */
+
+.ab-index {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .ab-index {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ab-section-title {
+  margin: 0 0 0.9rem;
+  font-size: 0.8125rem;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--body-quiet-color);
+  /* O base.css desenha `.module h2` com fundo cheio; estes títulos são de
+     secção, não de módulo, e não o herdam — mas a regra fica explícita para
+     um h2 nesta página não apanhar o fundo por outro caminho. */
+  background: none;
+  padding: 0;
+}
+
+.ab-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 0.9rem;
+}
+
+.ab-shortcut {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 0.75rem;
+  row-gap: 0.15rem;
+  align-content: center;
+  padding: 1rem 1.1rem;
+  min-height: 4.5rem;
+  border: 1px solid var(--hairline-color);
+  border-radius: var(--ab-radius);
+  background: var(--ab-surface-raised);
+  color: var(--body-fg);
+}
+
+.ab-shortcut:hover,
+.ab-shortcut:focus-visible {
+  border-color: var(--primary);
+  color: var(--body-fg);
+}
+
+.ab-shortcut-icon {
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.ab-shortcut strong {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.ab-shortcut span:not(.ab-shortcut-icon) {
+  font-size: 0.8125rem;
+  color: var(--body-quiet-color);
+}
+
+/* O registo de acções recentes. */
+.ab-log {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--hairline-color);
+  border-radius: var(--ab-radius);
+  background: var(--ab-surface-raised);
+}
+
+.ab-log ul.actionlist {
+  margin: 0;
+  padding: 0;
+}
+
+.ab-log ul.actionlist li {
+  list-style: none;
+  margin: 0 0 0.7rem;
+  padding: 0 0 0 1.3rem;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.ab-log ul.actionlist li:last-child {
+  margin-bottom: 0;
+}
+
+.ab-log .mini.quiet {
+  color: var(--body-quiet-color);
+  font-size: 0.8125rem;
+}
+
+.ab-log-empty {
+  margin: 0;
+  color: var(--body-quiet-color);
+  font-size: 0.85rem;
+}
+
+/* ─── A COLUNA DOS FILTROS ───────────────────────────────────────────────────
+   O base.css desenha o cabeçalho de qualquer `.module h2` com
+   `background: var(--header-bg)`, que é o indigo do cabeçalho do site. Na
+   coluna dos filtros isso dava uma barra cheia por cima de uma superfície
+   translúcida, sem relação com o resto da página. Fica a ser um título, como
+   os da página de entrada. */
+
+#changelist-filter h2 {
+  background: none;
+  color: var(--body-quiet-color);
+  font-size: 0.8125rem;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.14em;
+  padding: 0.9rem 15px 0;
+  margin-bottom: 0.6rem;
+}
+
+#changelist-filter {
+  border: 1px solid var(--hairline-color);
+  border-radius: var(--ab-radius);
+  overflow: hidden;
+}
+
+/* ─── O CHROME DO DJANGO ─────────────────────────────────────────────────────
+   O que abaixo se trata são as peças que o admin desenha em todas as páginas
+   de listagem e de edição, e que traziam a forma do template de origem: barras
+   de cabeçalho a azul cheio, caixas de pesquisa encaixadas em faixas cinzentas
+   de canto vivo, botões pequenos e a barra de gravar como um rodapé cinzento.
+
+   A linguagem que substitui essas peças é a do dashboard da aplicação:
+   legendas em versalete itálico apertado, superfícies com raio e borda fina,
+   botões em cápsula, números tabulares. Nada aqui muda o que o admin faz —
+   são só os mesmos elementos com outra forma.
+
+   Cada bloco diz que regra do Django está a vencer e porquê, para uma
+   actualização do Django se poder conferir uma a uma. */
+
+/* ── O cabeçalho da página ──
+   O <h1> do admin não é filho do `#content`: o base.html embrulha-o em
+   `.titles-and-tools > .titles`. Uma regra `#content > h1` — que é o que aqui
+   estava — não lhe chega, e era por isso que os títulos continuavam do tamanho
+   por omissão do Django, que é o que o analisador de acessibilidade acusava.
+
+   O que se desenha lá dentro é o api/templates/admin/anglobot_pagehead.html: a
+   legenda com o grupo da barra lateral, o título e a linha que diz o que se faz
+   na página. */
+
+.titles-and-tools {
+  align-items: flex-start;
+  gap: 1rem;
+  margin: 0 0 1.4rem;
+}
+
+.ab-pagehead h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  color: var(--body-loud-color);
+}
+
+.ab-pagehead-eyebrow {
+  margin: 0 0 0.35rem;
+  /* 0,85 rem e não 0,7: a 0,7 rem dá 11 px, e o analisador acusa-o como texto
+     pequeno de mais. O espaçamento entre letras desce na mesma medida, para a
+     legenda não ficar mais larga do que era. */
+  font-size: 0.85rem;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--link-selected-fg);
+}
+
+.ab-pagehead-subtitle {
+  margin: 0.4rem 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--body-fg);
+}
+
+.ab-pagehead-blurb {
+  margin: 0.5rem 0 0;
+  max-width: 70ch;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--body-quiet-color);
+}
+
+/* ── Cabeçalhos de módulo, de fieldset e de inline ──
+   base.css:677 e forms.css:94 pintam estes cabeçalhos com `--header-bg`, o
+   indigo do cabeçalho do site: uma barra cheia por cima de cada bloco. Passam
+   a legendas por cima de uma linha, como as da barra lateral. */
+.module h2,
+.module caption,
+.inline-group h2,
+fieldset .fieldset-heading,
+fieldset .inline-heading,
+:not(.inline-related) .collapse summary {
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+  padding: 0.9rem 1rem 0.6rem;
+  color: var(--body-quiet-color);
+  font-size: 0.8125rem;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+/* ── A barra de pesquisa ──
+   changelists.css:107 dá-lhe uma faixa cinzenta de canto vivo entre duas
+   linhas, e ao campo uma altura de 1,1875 rem que o deixa menor do que tudo à
+   volta. */
+#toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--hairline-color);
+  border-radius: var(--ab-radius);
+  background: var(--ab-surface-raised);
+}
+
+#toolbar #searchbar {
+  height: auto;
+  flex: 1 1 18rem;
+  max-width: 32rem;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--body-bg);
+  color: var(--body-fg);
+}
+
+#toolbar form input[type="submit"] {
+  padding: 0.55rem 1.2rem;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 999px;
+  background: var(--button-bg);
+  color: var(--button-fg);
+  /* O box-shadow interior do base.css dava-lhe o relevo de botão de 2008. */
+  box-shadow: none;
+}
+
+/* ── A barra das acções em massa ──
+   É onde se escolhe o que fazer às linhas seleccionadas, e é a acção mais
+   destrutiva da página: ganha superfície própria em vez de flutuar sobre a
+   tabela. */
+#changelist .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  margin: 0 0 0.9rem;
+  border: 1px solid var(--hairline-color);
+  border-radius: var(--ab-radius);
+  background: var(--ab-surface-raised);
+  font-size: 0.85rem;
+}
+
+#changelist .actions select {
+  height: auto;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+}
+
+#changelist .actions .button {
+  padding: 0.45rem 1.1rem;
+  font-size: 0.8125rem;
+}
+
+#changelist .actions .action-counter,
+#changelist .actions .all,
+#changelist .actions .question,
+#changelist .actions .clear {
+  color: var(--body-quiet-color);
+  font-size: 0.8125rem;
+}
+
+/* ── A tabela de resultados ──
+   base.css:405 pinta o cabeçalho com `--darkened-bg`; o que distingue um
+   cabeçalho de uma linha passa a ser o peso e o espaçamento das letras, não
+   uma faixa de cor. */
+#result_list {
+  border: 1px solid var(--hairline-color);
+  border-radius: var(--ab-radius);
+  overflow: hidden;
+}
+
+#changelist table thead th,
+#changelist table thead th.sorted {
+  background: var(--ab-surface-raised);
+  border-top: none;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+#changelist table tbody td,
+#changelist table tbody th {
+  font-variant-numeric: tabular-nums;
+}
+
+#changelist tbody tr:hover {
+  background-color: var(--selected-bg);
+}
+
+/* ── A paginação ──
+   changelists.css:73 fecha-a com uma linha em baixo, que sobre uma tabela já
+   emoldurada dava uma borda a dobrar. */
+#changelist .paginator,
+#changelist .changelist-footer {
+  border: none;
+  background: none;
+  padding: 0.9rem 0.2rem;
+  font-size: 0.85rem;
+}
+
+#changelist .paginator a,
+#changelist .paginator .this-page {
+  display: inline-block;
+  min-width: 1.9rem;
+  padding: 0.25rem 0.6rem;
+  margin: 0 0.1rem;
+  border-radius: 999px;
+  text-align: center;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+#changelist .paginator .this-page {
+  background: var(--primary);
+  color: var(--primary-fg);
+}
+
+#changelist .paginator a:hover,
+#changelist .paginator a:focus-visible {
+  background: var(--selected-bg);
+}
+
+/* ── O botão de acrescentar ──
+   base.css:915 desenha-o com 0,6875 rem e um ícone de fundo alinhado à
+   direita. Fica com o tamanho dos outros botões da aplicação. */
+.object-tools a:link,
+.object-tools a:visited {
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  background: var(--primary);
+  color: var(--primary-fg);
+}
+
+.object-tools a.addlink,
+.object-tools a.viewsitelink {
+  padding-right: 2rem;
+}
+
+.object-tools a:focus,
+.object-tools a:hover {
+  background-color: var(--button-hover-bg);
+  color: var(--primary-fg);
+}
+
+/* ── A barra de gravar ──
+   forms.css:210 põe-na como um rodapé cinzento com raio 4. Passa a acompanhar
+   o fundo do ecrã: num formulário longo — o de uma sessão de exame tem mais de
+   vinte campos — o botão de gravar deixa de ficar fora de vista. */
+.submit-row {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem;
+  margin: 1.2rem 0 0;
+  border: 1px solid var(--hairline-color);
+  border-radius: var(--ab-radius);
+  background: var(--ab-surface-raised);
+}
+
+.submit-row input,
+.submit-row a {
+  height: auto;
+  line-height: normal;
+  padding: 0.6rem 1.3rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.submit-row a.deletelink {
+  height: auto;
+  border-radius: 999px;
+}
+
+/* ── Os avisos ──
+   base.css:707 desenha cada aviso como uma faixa de canto vivo com o ícone
+   posto por `background-position: 40px 12px` — que é o que obriga aos 65 px de
+   padding à esquerda. Mantém-se o ícone e a cor; muda a forma. */
+ul.messagelist li {
+  border-radius: var(--ab-radius-sm);
+  margin-bottom: 0.7rem;
+  padding: 0.85rem 1rem 0.85rem 3rem;
+  background-position: 1rem center;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.errornote {
+  border-radius: var(--ab-radius-sm);
+  padding: 0.85rem 1rem;
+}
+
+/* ── Os campos do formulário ──
+   As linhas do formulário ficam com mais ar, e o rótulo em versalete: num
+   formulário de vinte campos, é o rótulo que se procura, não o valor. */
+.form-row {
+  padding: 0.9rem 1rem;
+}
+
+.aligned label {
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--body-quiet-color);
+}
+
+.help,
+div.help,
+p.help {
+  font-size: 0.8125rem;
+  color: var(--body-quiet-color);
+}
+
+/* ─── SCROLLBAR ──────────────────────────────────────────────────────────────
+   A mesma da aplicação (.custom-scrollbar do frontend/src/global.css): 22 px,
+   calha a 3% de branco e thumb a 25%, que sobe para 45% ao passar por cima.
+   Firefox e Chrome usam scrollbar-width e scrollbar-color; os pseudo-elementos
+   ::-webkit-scrollbar servem os restantes browsers WebKit.
+
+   Os valores do tema claro são os mesmos em preto: a 3% e a 25% de branco, uma
+   scrollbar sobre fundo branco ficava invisível. */
+
+html {
+  scrollbar-width: auto;
+  scrollbar-color: rgba(0, 0, 0, 0.25) transparent;
+}
+
+html::-webkit-scrollbar {
+  width: 22px;
+}
+
+html::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.03);
+  border-radius: 10px;
+}
+
+html::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.25);
+  border-radius: 10px;
+  transition: background-color 0.2s ease;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.45);
+}
+
+@media (prefers-color-scheme: dark) {
+  html {
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  }
+  html::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.03);
+  }
+  html::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.25);
+  }
+  html::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.45);
+  }
+}
+
+html[data-theme="dark"] {
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+html[data-theme="dark"]::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+html[data-theme="dark"]::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+html[data-theme="dark"]::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.45);
+}
+
+html[data-theme="light"] {
+  scrollbar-color: rgba(0, 0, 0, 0.25) transparent;
+}
+
+html[data-theme="light"]::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+html[data-theme="light"]::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.25);
+}
+
+/* ─── FOCO ───────────────────────────────────────────────────────────────────
+   O mesmo indicador da aplicação: contorno de 3 px, com afastamento, só com
+   :focus-visible (não aparece com o rato). Substitui o do admin em vez de se
+   somar a ele, para não haver dois anéis. */
+
+:focus-visible {
+  outline: 3px solid #a5b4fc;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ─── MOVIMENTO ──────────────────────────────────────────────────────────────
+   Quem pede menos movimento no sistema operativo não recebe transições. */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
