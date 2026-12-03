@@ -1,6 +1,6 @@
 <div align="center">
 
-# AngloBot — Your English tutor, 24/7
+# AngloBot - Your English tutor, 24/7
 
 **An AI-powered English tutor that runs its language, speech and translation models entirely on its own server.**
 
@@ -31,7 +31,8 @@ The design principle behind the tutor is **"the code leads, the model speaks"**.
 - Messages designed against account enumeration
 - "Sign out of all devices", data export (GDPR right of access) and account deletion
 
-![Sign-in](docs/screenshots/login.png)
+<img width="1920" height="945" alt="10" src="https://github.com/user-attachments/assets/9d1a692f-4fa8-436b-8f33-9f1a94e0bd91" />
+<img width="1920" height="945" alt="11" src="https://github.com/user-attachments/assets/ef20b294-2165-44aa-a6b7-99c1b54ea16f" />
 
 ### Onboarding and placement
 - Native language, interface language, profile, English variant (British or American), tutor voice and interests
