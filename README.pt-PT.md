@@ -4,7 +4,7 @@
 
 **Um tutor de inglês com inteligência artificial que corre os seus modelos de linguagem, fala e tradução inteiramente no próprio servidor.**
 
-Projeto final da Licenciatura em Engenharia Informática · Escola Superior de Tecnologia, Universidade Politécnica de Castelo Branco · outubro de 2026
+Projeto final da Licenciatura em Engenharia Informática · Escola Superior de Tecnologia, Universidade Politécnica de Castelo Branco
 
 Português · [English](README.md)
 
@@ -39,7 +39,9 @@ O princípio do tutor é **"o código conduz, o modelo fala"**. O fluxo das liç
 - Interface em 5 línguas: inglês (Reino Unido e EUA), português europeu e brasileiro, e espanhol
 - **Teste de nivelamento adaptativo (CAT)** baseado na Teoria de Resposta ao Item (modelo logístico de três parâmetros) com estimação MAP. Termina ao fim de 12 a 18 perguntas, ou quando o erro-padrão desce para 0,75 ou menos, e devolve um nível do QECR.
 
-![Teste de nivelamento](docs/screenshots/placement.png)
+<img width="1920" height="1080" alt="1" src="https://github.com/user-attachments/assets/6ce2ca85-fdd6-4ad0-9176-4e4074a72cc6" />
+<img width="1920" height="1080" alt="2" src="https://github.com/user-attachments/assets/74222261-b584-4a6d-bf8b-0a71d6356517" />
+<img width="1920" height="1080" alt="3" src="https://github.com/user-attachments/assets/5fc6f94c-e528-40ef-8d36-983bcd5aee34" />
 
 ### Lições
 - Lições guionadas com vocabulário, gramática, leitura, compreensão oral, fala (role-play) e escrita
