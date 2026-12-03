@@ -64,6 +64,7 @@ O princípio do tutor é **"o código conduz, o modelo fala"**. O fluxo das liç
 
 <img width="1920" height="1080" alt="6" src="https://github.com/user-attachments/assets/260609a7-8a4c-44db-b672-74174bcccef3" />
 <img width="1920" height="1080" alt="7" src="https://github.com/user-attachments/assets/cb0da2a8-4884-4738-a030-53b2efd0dbf0" />
+<img width="1920" height="1080" alt="6" src="https://github.com/user-attachments/assets/0b70e512-fe2f-4f18-a84b-a5601621d6a8" />
 
 ### Prática e progresso
 - Exercícios sugeridos a partir dos erros recentes do aluno
