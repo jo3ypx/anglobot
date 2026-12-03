@@ -157,28 +157,7 @@ Each folder has its own `README.md` describing what lives there.
 
 **Requirements:** Python 3.14, Node.js, PostgreSQL 18, [Ollama](https://ollama.com), and ffmpeg (used by Whisper). The LLM needs about 6 GB of VRAM, so it fits on a dedicated 8 GB GPU.
 
-```bash
-# 1. Language model
-ollama pull llama3.1:8b-instruct-q4_K_M
-
-# 2. Backend
-cd backend
-python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env                               # fill in the values
-python manage.py makemigrations api                # migrations are not versioned
-python manage.py migrate
-python manage.py load_all                          # loads all content in the right order
-python manage.py runserver
-
-# 3. Frontend
-cd ../frontend
-cp .env.example .env
-npm install
-npm run dev
-```
-
-> The learning content (`backend/api/fixtures/`) is not included for copyright reasons (see [Learning content](#learning-content)), so `load_all` needs your own content in the same format. The Piper voice models are not included either.
+> The learning content (`backend/api/fixtures/`) is not included for copyright reasons (see [Learning content](#learning-content)). The Piper voice models are not included either.
 
 ## Learning content
 
@@ -202,6 +181,4 @@ Llama 3.1 is licensed under the [Llama 3.1 Community License](https://llama.com/
 
 ## Author
 
-**José Pedro Duarte Ramos**
-
-Supervisor: Prof. Fernando Reinaldo da Silva Garcia Ribeiro · Co-supervisor: Prof. José Carlos Meireles Monteiro Metrolho
+**José Pedro Ramos**
