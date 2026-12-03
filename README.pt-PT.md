@@ -8,8 +8,6 @@ Projeto final da Licenciatura em Engenharia Informática · Escola Superior de T
 
 Português · [English](README.md)
 
-![Painel do AngloBot](docs/screenshots/dashboard.png)
-
 </div>
 
 ---
@@ -31,7 +29,8 @@ O princípio do tutor é **"o código conduz, o modelo fala"**. O fluxo das liç
 - Mensagens pensadas contra a enumeração de contas
 - Terminar sessão em todos os dispositivos, exportação dos dados (direito de acesso do RGPD) e eliminação da conta
 
-![Início de sessão](docs/screenshots/login.png)
+<img width="1920" height="945" alt="10" src="https://github.com/user-attachments/assets/9d1a692f-4fa8-436b-8f33-9f1a94e0bd91" />
+<img width="1920" height="945" alt="11" src="https://github.com/user-attachments/assets/ef20b294-2165-44aa-a6b7-99c1b54ea16f" />
 
 ### Onboarding e nivelamento
 - Língua nativa, língua da interface, perfil, variante de inglês (britânico ou americano), voz do tutor e interesses
