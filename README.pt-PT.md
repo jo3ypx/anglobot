@@ -1,6 +1,6 @@
 <div align="center">
 
-# AngloBot — Your English tutor, 24/7
+# AngloBot - Your English tutor, 24/7
 
 **Um tutor de inglês com inteligência artificial que corre os seus modelos de linguagem, fala e tradução inteiramente no próprio servidor.**
 
@@ -31,6 +31,8 @@ O princípio do tutor é **"o código conduz, o modelo fala"**. O fluxo das liç
 
 <img width="1920" height="945" alt="10" src="https://github.com/user-attachments/assets/9d1a692f-4fa8-436b-8f33-9f1a94e0bd91" />
 <img width="1920" height="945" alt="11" src="https://github.com/user-attachments/assets/ef20b294-2165-44aa-a6b7-99c1b54ea16f" />
+<img width="1920" height="945" alt="10" src="https://github.com/user-attachments/assets/75e12fc0-dfea-483e-854b-0aa6fcf1b26b" />
+<img width="1920" height="945" alt="11" src="https://github.com/user-attachments/assets/9015d867-eae1-43f5-8ae0-a933fb8ce45c" />
 
 ### Onboarding e nivelamento
 - Língua nativa, língua da interface, perfil, variante de inglês (britânico ou americano), voz do tutor e interesses
