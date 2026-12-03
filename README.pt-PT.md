@@ -8,6 +8,8 @@ Projeto final da Licenciatura em Engenharia Informática · Escola Superior de T
 
 Português · [English](README.md)
 
+<img width="1920" height="1080" alt="4" src="https://github.com/user-attachments/assets/8d3519ab-b75b-4452-9692-7c798239c874" />
+
 </div>
 
 ---
