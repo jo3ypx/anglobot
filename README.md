@@ -51,7 +51,11 @@ The design principle behind the tutor is **"the code leads, the model speaks"**.
 - Reading aloud with an intelligibility estimate from Whisper. Recordings are encrypted at rest (Fernet).
 - Study sheets that can be saved for later review
 
-![Lesson](docs/screenshots/lesson.png)
+<img width="1920" height="1080" alt="1" src="https://github.com/user-attachments/assets/5a94f32e-88c0-45be-8e19-008082a4f9cc" />
+<img width="1920" height="1080" alt="2" src="https://github.com/user-attachments/assets/dc9436b6-7ab8-4d0a-9d18-502af5df44d9" />
+<img width="1920" height="1080" alt="3" src="https://github.com/user-attachments/assets/eb6fb682-c094-4522-97ed-cb7b6579c859" />
+<img width="1920" height="1080" alt="4" src="https://github.com/user-attachments/assets/68ec9459-587e-40b1-b722-0dc1753ebdee" />
+<img width="1920" height="1080" alt="5" src="https://github.com/user-attachments/assets/c3cc001a-4887-466b-9c0b-b0252c423f19" />
 
 ### Assessments
 - **Unit progress checks** (Listening, Reading & Use of English, Writing, Speaking)
