@@ -4,7 +4,7 @@
 
 **An AI-powered English tutor that runs its language, speech and translation models entirely on its own server.**
 
-Final project for the BSc in Computer Engineering · Escola Superior de Tecnologia, Universidade Politécnica de Castelo Branco · October 2026
+Final project for the BSc in Computer Engineering · Escola Superior de Tecnologia, Universidade Politécnica de Castelo Branco
 
 [Português](README.pt-PT.md) · English
 
@@ -39,7 +39,9 @@ The design principle behind the tutor is **"the code leads, the model speaks"**.
 - Interface available in 5 languages: English (UK and US), European and Brazilian Portuguese, and Spanish
 - **Adaptive placement test (CAT)** based on Item Response Theory (3-parameter logistic model) with MAP estimation. It ends after 12 to 18 questions, or when the standard error drops to 0.75 or below, and returns a CEFR level.
 
-![Placement test](docs/screenshots/placement.png)
+<img width="1920" height="1080" alt="1" src="https://github.com/user-attachments/assets/6ce2ca85-fdd6-4ad0-9176-4e4074a72cc6" />
+<img width="1920" height="1080" alt="2" src="https://github.com/user-attachments/assets/74222261-b584-4a6d-bf8b-0a71d6356517" />
+<img width="1920" height="1080" alt="3" src="https://github.com/user-attachments/assets/5fc6f94c-e528-40ef-8d36-983bcd5aee34" />
 
 ### Lessons
 - Scripted lessons covering vocabulary, grammar, reading, listening, speaking (role-play) and writing
