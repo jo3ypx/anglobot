@@ -1,0 +1,546 @@
+/* A fonte e as bandeiras vêm de pacotes, empacotadas pelo Vite com a app:
+   nenhuma página contacta um CDN. */
+@import "@fontsource-variable/urbanist/wght.css";
+@import "@fontsource-variable/urbanist/wght-italic.css";
+@import "flag-icons/css/flag-icons.min.css";
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Tokens do tema: fonte Urbanist, breakpoint 3xl (1920 px) e cor primary. */
+@theme {
+  --font-display: "Urbanist Variable", sans-serif;
+  --breakpoint-3xl: 1920px;
+  --color-primary: #8dff69;
+  /* Largura da .custom-scrollbar. É também o recuo que o botão X de um modal
+     tem de ganhar para não ficar em cima dela (.modal-close-btn). */
+  --scrollbar-size: 22px;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-display);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  /* Indicador de foco de teclado em todos os elementos focáveis: contorno
+     indigo-300 de 3 px com afastamento, só com :focus-visible (não aparece com o
+     rato). */
+  :focus-visible {
+    outline: 3px solid #a5b4fc;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Cartão glassmorphism das páginas do OnboardingLayout.tsx. */
+  .auth-panel {
+    @apply w-full max-w-lg p-12 md:p-16 relative z-10 rounded-[3rem] border border-white/10 bg-white/5 backdrop-blur-xl shadow-2xl;
+  }
+
+  /* Overlay de fundo dos modais (Modal.tsx e modais com diálogo próprio).
+     z-index, padding, opacidade do fundo e animação ficam em cada modal. */
+  .modal-overlay {
+    @apply fixed inset-0 flex items-center justify-center backdrop-blur-md;
+  }
+
+  /* Secção/cartão da página de Perfil (estatísticas, definições, 2FA, etc.). */
+  .profile-section {
+    @apply w-full p-10 bg-[#2A2D3E]/95 border border-white/10 rounded-[2.5rem] backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] space-y-8;
+  }
+
+  /* Tile clicável dentro de uma profile-section. A classe "group" não pode ir no
+     @apply (Tailwind v4): quem usa esta classe acrescenta "group" no className. */
+  .profile-tile {
+    @apply p-6 md:p-8 bg-[#2A2D3E]/95 border border-white/10 rounded-[2.5rem] backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] flex flex-col items-center gap-4 hover:bg-[#2A2D3E] transition-all;
+  }
+
+  /* ─── Autenticação (AuthHome e os seus formulários e modais) e onboarding ─── */
+
+  .auth-title {
+    @apply text-4xl font-black text-white mb-4 italic uppercase tracking-tighter;
+  }
+  .auth-microcopy {
+    @apply text-white/80 text-sm font-medium italic leading-relaxed;
+  }
+  .auth-input-icon-left {
+    @apply absolute left-5 top-1/2 -translate-y-1/2 text-white/80 group-focus-within:text-white transition-colors;
+  }
+  .auth-input-icon-right {
+    @apply absolute right-5 top-1/2 -translate-y-1/2 flex items-center justify-center text-white/80 hover:text-white transition-all;
+  }
+  .auth-error-text {
+    @apply text-red-300 text-sm font-medium px-2 mt-2;
+  }
+  /* O iframe do hCaptcha tem 302 px fixos e não encolhe com nada. Numa coluna
+     mais estreita do que isso, sem este contentor, o `overflow-hidden` do
+     `.authhome-bg` corta-o dos dois lados e não há por onde lá chegar. Com
+     `overflow-x: auto` o widget fica alcançável por scroll horizontal. */
+  .captcha-scroll {
+    @apply flex justify-center py-2 overflow-x-auto;
+  }
+  .captcha-scroll > * {
+    @apply shrink-0;
+  }
+  .auth-error-box {
+    @apply mb-6 p-5 rounded-2xl border border-red-500/20 bg-red-500/5 text-red-300 text-sm font-medium text-center animate-in fade-in zoom-in duration-300;
+  }
+
+  /* ─── Passos de onboarding (AvatarName/EnglishVariant/Interests/VoiceSelection) ─── */
+
+  .onboarding-title {
+    @apply text-5xl font-black text-white mb-6 italic uppercase tracking-tighter;
+  }
+  .onboarding-subtitle {
+    @apply text-white/80 text-xl font-medium italic;
+  }
+  .onboarding-back-btn {
+    @apply hidden md:flex items-center justify-center w-20 h-20 bg-white/5 border border-white/10 rounded-full text-white/80 hover:text-indigo-200 hover:bg-indigo-500/10 hover:border-indigo-500/30 transition-all hover:-translate-x-1 backdrop-blur-md;
+  }
+  .onboarding-back-btn-spacer {
+    @apply hidden md:block w-20 h-20 opacity-0 pointer-events-none;
+  }
+  .onboarding-bullet-line {
+    @apply flex items-start gap-3 text-white/85 text-sm leading-relaxed;
+  }
+
+  /* ─── Genérico (título de secção/modal, botão de fechar, botão de ícone) ─── */
+
+  .section-title {
+    @apply text-2xl font-black text-white uppercase italic tracking-tighter;
+  }
+  .indigo-eyebrow-label {
+    @apply text-xs font-black uppercase tracking-widest text-indigo-300;
+  }
+  .warning-icon-wrap {
+    @apply w-14 h-14 bg-amber-500/15 border border-amber-500/30 rounded-2xl flex items-center justify-center;
+  }
+  .label-eyebrow {
+    @apply text-white/80 text-xs font-bold uppercase tracking-widest;
+  }
+  /* Sem `right`: o afastamento ao limite direito depende da barra de scroll do
+     conteúdo e vai no Modal.tsx, que é quem conhece o padding do diálogo. */
+  .modal-close-btn {
+    @apply absolute top-6 p-2.5 rounded-2xl bg-white/5 border border-white/40 text-white/80 hover:text-white hover:bg-white/10 transition-all active:scale-95;
+  }
+
+  .icon-badge-lg {
+    @apply w-14 h-14 bg-indigo-500/15 border border-indigo-500/30 rounded-2xl flex items-center justify-center;
+  }
+  /* Variantes de cor de .icon-badge-lg (fundo COR-500/15, borda COR-500/30). */
+  .icon-badge-lg-red {
+    @apply w-14 h-14 bg-red-500/15 border border-red-500/30 rounded-2xl flex items-center justify-center;
+  }
+  .icon-badge-lg-emerald {
+    @apply w-14 h-14 bg-emerald-500/15 border border-emerald-500/30 rounded-2xl flex items-center justify-center;
+  }
+  /* Cores âmbar e neutra de .icon-badge-lg, usadas nos estados da verificação de
+     email. */
+  .icon-badge-lg-amber {
+    @apply w-14 h-14 bg-amber-500/15 border border-amber-500/30 rounded-2xl flex items-center justify-center;
+  }
+  .icon-badge-lg-neutral {
+    @apply w-14 h-14 bg-white/10 border border-white/20 rounded-2xl flex items-center justify-center;
+  }
+
+  /* Caixa de alerta em linha (ícone ao lado do texto), a vermelho. */
+  .alert-row-danger {
+    @apply flex items-center gap-3 p-4 rounded-2xl border border-red-500/20 bg-red-500/5;
+  }
+
+  /* Pista de barra de progresso; a altura vai no className de quem a usa. */
+  .progress-track {
+    @apply bg-white/5 border border-white/10 rounded-full overflow-hidden backdrop-blur-sm p-[2px] shadow-inner;
+  }
+
+  .centered-block-lg {
+    @apply flex flex-col items-center gap-6 text-center;
+  }
+  .centered-block-md {
+    @apply flex flex-col items-center gap-5 text-center;
+  }
+  .muted-hint-text {
+    @apply text-white/80 text-sm leading-relaxed max-w-sm;
+  }
+  .cta-btn-primary {
+    @apply w-full py-4 bg-indigo-700 text-white font-black rounded-2xl uppercase text-xs tracking-widest hover:bg-indigo-800 active:scale-95 transition-all;
+  }
+  .cta-btn-secondary {
+    @apply w-full py-4 bg-white/10 border border-white/40 text-white font-black rounded-2xl uppercase text-xs tracking-widest hover:bg-white/20 active:scale-95 transition-all;
+  }
+
+  /* ─── Campos de formulário reutilizáveis ─── .form-input e .form-textarea;
+     .form-input-danger muda o foco para vermelho num campo com erro. */
+  .form-input {
+    @apply w-full px-5 py-4 bg-white/5 border border-white/40 rounded-2xl text-white text-sm font-medium placeholder:text-white/80 placeholder:italic outline-none focus:border-indigo-500/50 focus:bg-white/10 transition-all;
+  }
+  .form-input-danger {
+    @apply focus:border-red-500/50 focus:bg-white/10;
+  }
+  .form-textarea {
+    @apply w-full bg-white/5 border border-white/40 rounded-2xl px-5 py-4 text-white text-lg leading-relaxed resize-y outline-none focus:border-indigo-400/60 focus:bg-white/8 transition-all placeholder:text-white/80 placeholder:italic;
+  }
+
+  /* ─── Exercícios do exame e do Progress Check: blocos e etiquetas ─── */
+
+  .exercise-block {
+    @apply rounded-2xl bg-black/20 border border-white/10;
+  }
+
+  /* ─── Páginas dos cartões do Practice (My Grammar, My Vocabulary, …) ─── */
+
+  .practice-empty-state {
+    @apply flex flex-col items-center justify-center py-20 text-center space-y-4;
+  }
+  .practice-empty-icon {
+    @apply w-20 h-20 rounded-full bg-white/5 flex items-center justify-center text-white/10;
+  }
+  .practice-cta-btn {
+    @apply mt-4 px-6 py-3 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-xs uppercase tracking-widest flex items-center gap-2 active:scale-95 transition-all;
+  }
+
+  /* ─── Aula de exercícios do Practice (components/chat/practice/) ─── */
+
+  /* Distância ao topo das barras presas de dentro de um exercício
+     (StickyExerciseBar, interruptor e texto do ReferenceSplit). Fora da aula a
+     variável não existe e ficam no topo, como sempre; dentro de um bloco da
+     aula ficam por baixo do cabeçalho preso, que tem esta altura. */
+  .sticky-exercise-top {
+    top: var(--sticky-exercise-top, 0px);
+  }
+  .practice-lesson-card {
+    --sticky-exercise-top: 3.5rem;
+    scroll-margin-top: 0.5rem;
+  }
+  .practice-lesson-header {
+    height: var(--sticky-exercise-top);
+  }
+
+  /* ─── BeforeYouBeginModal.tsx (roadmap) ─── */
+
+  .card-eyebrow-badge {
+    @apply inline-flex items-center gap-2 px-4 py-1.5 mb-6 rounded-full bg-indigo-500/10 border border-indigo-400/30 text-indigo-200 text-xs font-black uppercase tracking-widest;
+  }
+  /* A classe custom-scrollbar não pode ir no @apply (Tailwind v4): quem usa esta
+     classe acrescenta-a no className. */
+  .card-feature-list {
+    @apply text-left space-y-3 w-full mb-8 max-h-56 overflow-y-auto pr-4;
+  }
+  .card-feature-item {
+    @apply flex items-start gap-3 text-white/80 text-base leading-relaxed;
+  }
+  .card-feature-icon {
+    @apply mt-0.5 shrink-0 font-bold text-indigo-300;
+  }
+
+  /* ─── Exercícios do exame e do Progress Check: lacunas, textos e badges ─── */
+
+  .gap-fill-blank {
+    @apply inline-block min-w-[3.5rem] border-b-2 border-indigo-400/50 mx-1;
+  }
+  /* A opção escolhida, escrita no lugar da lacuna. Sem isto o aluno carregava
+     na opção e a frase ficava por completar, obrigando-o a guardar de cabeça o
+     que tinha escolhido para a reler. É o mesmo chip das lições. */
+  .gap-fill-chosen {
+    @apply mx-1 inline-block rounded bg-indigo-700 px-2 py-0.5 font-bold text-white;
+  }
+  .exercise-heading {
+    @apply text-indigo-300 font-black text-lg mb-5 text-center;
+  }
+  .exercise-prose-line {
+    @apply flex items-center flex-wrap gap-1 text-white text-lg leading-relaxed;
+  }
+  .exercise-number-badge {
+    @apply w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-200 font-black text-sm shrink-0;
+  }
+  .exercise-body-text {
+    @apply text-white text-lg font-medium leading-relaxed;
+  }
+  /* O número de uma lacuna, escrito junto dela e não à frente da frase: uma
+     frase pode ter duas, e numerá-la por fora obrigava a um intervalo («1–2.»)
+     que repetia o que as lacunas já dizem. Fica fora da árvore de
+     acessibilidade: o número já vai no aria-label do campo. */
+  .gap-number {
+    @apply mr-0.5 align-top text-xs font-black text-indigo-200 select-none;
+  }
+  /* A fotografia de um exercício: limitada em altura e inteira dentro desse
+     limite. Sem o limite, uma imagem larga ocupava o ecrã todo e empurrava o
+     enunciado e o campo da resposta para fora da vista. O object-contain é o
+     que a mantém inteira: com cover, a altura limitada cortava-a. */
+  .exercise-image {
+    @apply w-full max-h-72 object-contain rounded-xl border border-white/10;
+  }
+  .exercise-prompt-text {
+    @apply text-white/90 text-lg leading-relaxed;
+  }
+  .exercise-small-badge {
+    @apply text-xs font-black text-indigo-300 shrink-0 ml-2;
+  }
+  .exercise-italic-note {
+    @apply text-white/90 text-sm italic mb-4 text-center;
+  }
+
+  /* ─── Formulários e modais da autenticação ─── */
+
+  .auth-title-sm {
+    @apply text-4xl font-black text-white mb-3 italic uppercase tracking-tighter;
+  }
+  .auth-warning-box {
+    @apply mb-6 p-5 rounded-2xl border border-amber-500/20 bg-amber-500/5 text-amber-300 text-sm font-medium text-center animate-in fade-in zoom-in duration-300;
+  }
+  .auth-btn-white {
+    @apply w-full bg-white text-black font-black py-5 rounded-2xl text-xs uppercase tracking-[0.25em];
+  }
+  .auth-back-btn {
+    @apply absolute top-8 left-8 min-h-11 min-w-11 flex items-center justify-center text-white/80 hover:text-white transition-all p-2 hover:bg-white/5 rounded-full;
+  }
+  .auth-note-text {
+    @apply text-white/80 text-sm font-medium italic;
+  }
+  /* Botões lado a lado no fundo de um modal (acção principal e secundária).
+
+     `flex-auto` e não `flex-1`: com a base a zero os dois ficam com a mesma
+     largura, e o rótulo mais comprido fica apertado ao lado de um "Cancelar"
+     com folga a mais. Com a base no conteúdo, o espaço que sobra reparte-se e
+     cada botão fica à medida do que diz. */
+  .modal-btn-secondary {
+    @apply flex-auto px-6 py-4 bg-white/5 text-white/80 font-bold rounded-2xl uppercase text-xs tracking-widest hover:bg-white/10 transition-all;
+  }
+  .modal-btn-primary {
+    @apply flex-auto px-6 py-4 bg-indigo-700 text-white font-black rounded-2xl uppercase text-xs tracking-widest hover:bg-indigo-800 active:scale-95 transition-all;
+  }
+
+  /* ─── AuthHome.tsx ─── Fundo com gradientes violeta, turquesa e âmbar numa
+     camada desfocada atrás do conteúdo; o conteúdo por cima não tem blur. */
+  .authhome-bg {
+    @apply relative min-h-screen w-full overflow-hidden bg-[#0a0a0a] flex items-center justify-center p-4 md:p-8;
+  }
+  .authhome-mesh {
+    @apply absolute inset-0 z-0 pointer-events-none;
+    background-image:
+      radial-gradient(at 12% 20%, rgba(129, 140, 248, 0.35) 0px, transparent 42%),
+      radial-gradient(at 88% 15%, rgba(45, 212, 191, 0.28) 0px, transparent 45%),
+      radial-gradient(at 50% 92%, rgba(251, 191, 36, 0.18) 0px, transparent 50%);
+    filter: blur(110px);
+    transform: scale(1.15);
+  }
+  /* Caixa larga (max-w-6xl). Em ecrãs lg tem altura fixa e o conteúdo a mais faz
+     scroll dentro de .authhome-card; abaixo de lg, os blocos empilham-se e a
+     página faz scroll normal. */
+  /* O corte das duas colunas é `xl` (1280) e não `lg` (1024): a 1024 a coluna
+     direita ficava com 446 px, menos os 128 do padding dá 318, e o iframe do
+     hCaptcha ocupa 302 — 16 px de folga em toda a faixa dos 1024 aos ~1060.
+     A partir de xl a coluna tem 536 e a folga passa a 105 px.
+     O `min-w-0` é preciso porque uma track `fr` tem `min-width: auto` e não
+     encolhe abaixo do conteúdo. */
+  .authhome-shell {
+    @apply relative z-10 w-full max-w-6xl grid grid-cols-1 xl:grid-cols-[1.15fr_1fr] xl:grid-rows-[1fr_auto] rounded-[2.5rem] overflow-hidden border border-white/10 bg-white/[0.02] shadow-2xl xl:h-[700px];
+  }
+  /* Lado esquerdo em duas peças. Numa coluna só ficam pela ordem
+     marca (1) → cartão (2) → argumentos (3); a partir de xl voltam à coluna
+     da esquerda, a marca na linha 1 e os argumentos na linha 2. */
+  .authhome-hero-brand {
+    @apply order-1 min-w-0 flex flex-col items-center text-center gap-6 p-8 pb-6 xl:order-none xl:col-start-1 xl:row-start-1 xl:items-start xl:text-left xl:gap-0 xl:justify-between xl:p-14 xl:pb-0 xl:border-r border-white/10 bg-white/[0.03];
+  }
+  .authhome-hero-logo {
+    @apply self-center xl:self-start h-20 md:h-28 xl:h-40 w-auto xl:mb-auto;
+  }
+  .authhome-hero-quote {
+    @apply text-white text-lg md:text-xl xl:text-2xl font-medium italic leading-snug max-w-sm;
+  }
+  /* Abaixo de xl é a faixa por baixo do formulário, separada por uma linha
+     para se ler como rodapé, com tudo centrado; a partir de md os três ficam
+     lado a lado, e a partir de xl voltam à coluna da esquerda, alinhados à
+     esquerda e com o ícone ao lado do texto. */
+  .authhome-hero-features {
+    @apply order-3 min-w-0 grid grid-cols-1 md:grid-cols-3 gap-5 p-8 pt-6 border-t border-white/10 bg-white/[0.03] xl:order-none xl:col-start-1 xl:row-start-2 xl:block xl:space-y-5 xl:gap-0 xl:p-14 xl:pt-12 xl:border-t-0 xl:border-r border-white/10;
+  }
+  .authhome-hero-feature {
+    @apply flex flex-col items-center text-center gap-3 xl:flex-row xl:items-start xl:text-left xl:gap-4;
+  }
+  .authhome-hero-feature-icon {
+    @apply shrink-0 w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center text-white;
+  }
+  .authhome-hero-feature-text {
+    @apply text-white/85 text-sm font-medium leading-relaxed xl:pt-2;
+  }
+  /* O cartão faz scroll. "justify-content: safe center" centra o conteúdo quando
+     cabe e alinha-o ao topo quando não cabe, para o topo do formulário nunca
+     ficar cortado. */
+  .authhome-card {
+    @apply order-2 min-w-0 p-8 md:p-14 xl:p-16 relative xl:order-none xl:col-start-2 xl:row-start-1 xl:row-span-2;
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    overflow-y: auto;
+  }
+  /* Scrollbar fina (6 px) do cartão, mais estreita do que a custom-scrollbar. */
+  .authhome-card::-webkit-scrollbar {
+    width: 6px;
+  }
+  .authhome-card::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .authhome-card::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+  }
+  .authhome-card {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  }
+  /* Toggle Login/Registo: troca os campos por baixo, dentro do mesmo cartão. */
+  .authhome-toggle {
+    @apply flex p-1 rounded-full bg-white/5 border border-white/10 mb-10;
+  }
+  .authhome-toggle-btn {
+    @apply flex-1 py-3 rounded-full text-xs font-black uppercase tracking-widest transition-all active:scale-95;
+  }
+  .authhome-toggle-btn-active {
+    @apply bg-white text-black;
+  }
+  .authhome-toggle-btn-inactive {
+    @apply text-white/80 hover:text-white;
+  }
+
+  /* Selector de línguas dentro do cartão, numa linha própria alinhada à direita
+     (acompanha o scroll do cartão). */
+  .authhome-lang-selector-row {
+    @apply flex justify-end mb-6;
+  }
+  .authhome-lang-selector {
+    @apply relative z-20;
+  }
+  .authhome-lang-trigger {
+    @apply flex items-center gap-2 px-3 py-2 rounded-full bg-white/5 border border-white/25 text-white/90 text-xs font-bold hover:bg-white/10 transition-all;
+  }
+  .authhome-lang-menu {
+    @apply absolute right-0 mt-2 w-48 rounded-2xl border border-white/20 bg-[#0f0f0f] shadow-2xl overflow-hidden py-2;
+  }
+  .authhome-lang-option {
+    @apply w-full flex items-center gap-3 px-4 py-3 text-sm text-white/80 hover:bg-white/10 hover:text-white transition-all;
+  }
+  .authhome-lang-option-active {
+    @apply bg-white/10 text-white font-bold;
+  }
+
+  /* Escolha da variante e da voz (EnglishVariant.tsx e VoiceSelection.tsx). */
+  .variant-picker-row {
+    @apply relative w-full max-w-6xl mx-auto flex items-center justify-center min-h-[60vh] gap-12 px-4;
+  }
+  .onboarding-content-block {
+    @apply flex-1 max-w-2xl space-y-12 animate-in fade-in zoom-in duration-700;
+  }
+  .variant-confirm-btn {
+    @apply w-full p-8 bg-indigo-700 hover:bg-indigo-800 disabled:bg-white/5 disabled:text-white/10 disabled:cursor-not-allowed text-white text-xs font-black uppercase tracking-[0.3em] rounded-[2.2rem] transition-all active:scale-[0.98] mt-8;
+  }
+
+  /* Invólucro de página com sidebar e conteúdo (Dashboard.tsx, OnboardingLayout.tsx). */
+  .app-shell {
+    @apply flex h-screen overflow-hidden text-white font-display;
+  }
+  /* custom-scrollbar vai no className de quem usa esta classe. */
+  .app-shell-content {
+    @apply h-full overflow-y-auto p-6 md:p-12;
+  }
+
+  /* Badge de ícone dos modais de recurso do roadmap. */
+  .resource-icon-badge-blue {
+    @apply p-3 rounded-2xl bg-blue-500/15 border border-blue-400/20 text-blue-200;
+  }
+  /* A mesma medida, em indigo: o cabeçalho das definições do perfil. */
+  .resource-icon-badge-indigo {
+    @apply p-3 rounded-2xl bg-indigo-500/15 border border-indigo-400/20 text-indigo-200;
+  }
+
+  /* Título da marca "AngloBot". */
+  .brand-heading {
+    @apply text-3xl font-black text-white uppercase italic tracking-tighter;
+  }
+
+  /* ─── Scrollbar personalizada ───
+     Firefox e Chrome usam scrollbar-width e scrollbar-color (no fim); os
+     pseudo-elementos ::-webkit-scrollbar servem os restantes browsers WebKit. */
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: var(--scrollbar-size);
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 10px;
+  }
+
+  /* Thumb sem borda, a ocupar toda a largura da scrollbar. */
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+    transition: background-color 0.2s ease;
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.45);
+  }
+
+  .custom-scrollbar {
+    scrollbar-width: auto;
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  }
+
+  /* Barra fina (6 px), para colunas estreitas como a explicação de um cartão
+     de indicador do perfil, onde a de 22 px não deixa largura para o texto. */
+  .tile-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .tile-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .tile-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+  }
+
+  .tile-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  }
+}
+
+/* Reduzir movimento, quando o sistema o pede: as transições e as
+   animações CSS passam a quase instantâneas. Os indicadores de carregamento
+   (animate-spin) continuam, porque informam. O framer-motion segue a mesma
+   preferência pelo MotionConfig de App.tsx. */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin),
+  *:not(.animate-spin)::before,
+  *:not(.animate-spin)::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Foco dos campos de texto. Os campos trocam o contorno pelo
+   seu próprio estilo (outline-none), por isso levam um anel indigo-300 de 2 px
+   ao receber o foco. Fora das camadas do Tailwind de propósito: assim ganha às
+   sombras dos utilitários (shadow-inner). A caixa do chat mostra o anel no
+   contentor (focus-within), porque o campo lá dentro não tem borda. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+textarea:focus,
+select:focus {
+  box-shadow: 0 0 0 2px #a5b4fc;
+}
+.chat-input-box:focus-within {
+  box-shadow: 0 0 0 2px #a5b4fc;
+}
+.chat-input-box input:focus,
+.chat-input-box textarea:focus {
+  box-shadow: none;
+}
