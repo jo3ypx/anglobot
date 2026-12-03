@@ -8,6 +8,8 @@ Final project for the BSc in Computer Engineering · Escola Superior de Tecnolog
 
 [Português](README.pt-PT.md) · English
 
+<img width="1920" height="1080" alt="4" src="https://github.com/user-attachments/assets/8d3519ab-b75b-4452-9692-7c798239c874" />
+
 </div>
 
 ---
