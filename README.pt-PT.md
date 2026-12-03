@@ -62,7 +62,8 @@ O princípio do tutor é **"o código conduz, o modelo fala"**. O fluxo das liç
 - **Exames de nível** (A1 a C2), com uma parte oral conduzida por um examinador de IA
 - Proteções de integridade: ecrã inteiro obrigatório, deteção de troca de separador e de segundo ecrã, e bloqueio de atalhos e de seleção de texto. As respostas são removidas no servidor antes de o exercício chegar ao navegador, e os períodos de espera entre tentativas são controlados pelo servidor.
 
-![Exame de nível](docs/screenshots/exam.png)
+<img width="1920" height="1080" alt="6" src="https://github.com/user-attachments/assets/260609a7-8a4c-44db-b672-74174bcccef3" />
+<img width="1920" height="1080" alt="7" src="https://github.com/user-attachments/assets/cb0da2a8-4884-4738-a030-53b2efd0dbf0" />
 
 ### Prática e progresso
 - Exercícios sugeridos a partir dos erros recentes do aluno
