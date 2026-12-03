@@ -8,8 +8,6 @@ Final project for the BSc in Computer Engineering · Escola Superior de Tecnolog
 
 [Português](README.pt-PT.md) · English
 
-![AngloBot dashboard](docs/screenshots/dashboard.png)
-
 </div>
 
 ---
